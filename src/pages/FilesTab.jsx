@@ -11,6 +11,7 @@ import { languageFromPath, previewKind, renderMime } from '../shared/language.js
 import { repoPathUrl, treeUrl, assetUrl } from '../shared/url.js';
 import hljs from 'highlight.js/lib/common';
 import { flattenTree, buildFullTree, resolveReadmeUrl } from '../repoUtils.js';
+import { tr } from '../i18n.js';
 
 function iconForEntry(entry, open = false) {
   if (entry.type === 'dir') return <FolderOpen size={15} />;
@@ -65,13 +66,13 @@ function CodeView({ code, lang, path }) {
       </div>
       <div className="code-note">
         <Info size={13} />
-        <span>共 {lineCount.toLocaleString()} 行 · 语法高亮：{lang}。代码已做安全过滤（只读渲染）。</span>
+        <span>{tr('共 {lines} 行 · 语法高亮：{lang}。代码已做安全过滤（只读渲染）。', { lines: lineCount.toLocaleString(), lang })}</span>
         <span className="spacer" />
-        <button type="button" className="btn ghost sm" onClick={() => setWrap((w) => !w)} title="自动换行">
-          <WrapText size={13} /> {wrap ? '取消换行' : '自动换行'}
+        <button type="button" className="btn ghost sm" onClick={() => setWrap((w) => !w)} title={tr('自动换行')}>
+          <WrapText size={13} /> {tr(wrap ? '取消换行' : '自动换行')}
         </button>
-        <button type="button" className="btn ghost sm" onClick={async () => { await copyText(code); setCopied(true); setTimeout(() => setCopied(false), 1600); }} title="复制全部内容">
-          {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? '已复制' : '复制代码'}
+        <button type="button" className="btn ghost sm" onClick={async () => { await copyText(code); setCopied(true); setTimeout(() => setCopied(false), 1600); }} title={tr('复制全部内容')}>
+          {copied ? <Check size={13} /> : <Copy size={13} />} {tr(copied ? '已复制' : '复制代码')}
         </button>
       </div>
     </>
@@ -82,7 +83,7 @@ function ImageView({ src, alt, downloadUrl }) {
   return (
     <div className="image-preview">
       <img src={src} alt={alt} draggable="false" />
-      <span className="cap">原始文件直链加载 · {alt}</span>
+      <span className="cap">{tr('原始文件直链加载 · {alt}', { alt })}</span>
     </div>
   );
 }
@@ -217,7 +218,7 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
 
   const breadcrumbs = useMemo(() => {
     const parts = String(dirPath || '').split('/').filter(Boolean);
-    const out = [{ name: '根目录', path: '' }];
+    const out = [{ name: '', path: '' }];
     let acc = '';
     for (const p of parts) {
       acc = acc ? `${acc}/${p}` : p;
@@ -373,16 +374,16 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
     <div className="card tree-card">
       <div className="tree-head">
         <FolderTree size={15} color="var(--amber-deep)" />
-        <span className="title">文件树</span>
+        <span className="title">{tr('文件树')}</span>
         <div className="tree-search">
           <Search size={12} />
-          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="筛选文件路径…" spellCheck={false} aria-label="筛选文件路径" />
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={tr('筛选文件路径…')} spellCheck={false} aria-label={tr('筛选文件路径')} />
         </div>
       </div>
       {filter.trim() && tree ? (
-        <div className="tree-list" role="listbox" aria-label="搜索结果">
+        <div className="tree-list" role="listbox" aria-label={tr('搜索结果')}>
           <div style={{ padding: '2px 8px 7px', fontSize: 11.5, color: 'var(--faint)' }}>
-            在全部 {tree.filter((e) => e.type === 'file').length.toLocaleString()} 个文件中找到 {searchHits ? searchHits.length : 0} 个匹配
+            {tr('在全部 {total} 个文件中找到 {hits} 个匹配', { total: tree.filter((e) => e.type === 'file').length.toLocaleString(), hits: searchHits ? searchHits.length : 0 })}
           </div>
           {searchHits.map((entry) => {
             const idx = entry.path.toLowerCase().indexOf(filter.trim().toLowerCase());
@@ -397,36 +398,36 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
               </button>
             );
           })}
-          {searchHits.length === 0 && <div style={{ padding: '18px 10px', fontSize: 12.5, color: 'var(--muted)' }}>没有匹配该路径的文件，换个关键词试试。</div>}
+          {searchHits.length === 0 && <div style={{ padding: '18px 10px', fontSize: 12.5, color: 'var(--muted)' }}>{tr('没有匹配该路径的文件，换个关键词试试。')}</div>}
         </div>
       ) : (
-        <div className="tree-list" role="listbox" aria-label="目录列表">
+        <div className="tree-list" role="listbox" aria-label={tr('目录列表')}>
           <div className="tree-crumb">
             {breadcrumbs.map((b, i) => (
               <span key={b.path} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
                 {i > 0 && <ChevronRight size={10} className="sep" />}
-                {i === breadcrumbs.length - 1 ? <span className="cur">{b.name}</span> : <button type="button" onClick={() => setDirPath(b.path)}>{b.name}</button>}
+                {i === breadcrumbs.length - 1 ? <span className="cur">{b.path === '' ? tr('根目录') : b.name}</span> : <button type="button" onClick={() => setDirPath(b.path)}>{b.path === '' ? tr('根目录') : b.name}</button>}
               </span>
             ))}
           </div>
           {treeLoading && !tree && (
-            <div style={{ padding: '14px 10px', display: 'flex', alignItems: 'center', gap: 8, color: 'var(--muted)', fontSize: 12.5 }}><Spinner size={14} /> 正在加载文件树…</div>
+            <div style={{ padding: '14px 10px', display: 'flex', alignItems: 'center', gap: 8, color: 'var(--muted)', fontSize: 12.5 }}><Spinner size={14} /> {tr('正在加载文件树…')}</div>
           )}
           {!treeLoading && (filteredEntries || []).length === 0 && !treeError && !dirError && (
             <div style={{ padding: '18px 10px', fontSize: 12.5, color: 'var(--muted)' }}>
-              {(entries && entries.length === 0) ? '这个目录是空的。' : '暂无目录内容。'}
+              {(entries && entries.length === 0) ? tr('这个目录是空的。') : tr('暂无目录内容。')}
             </div>
           )}
           {!treeLoading && !tree && (treeError || dirError) && (
             <div style={{ padding: '12px 8px' }}>
-              <div className="banner error" style={{ marginBottom: 8 }}><CircleAlert size={14} /><div>文件树加载失败</div></div>
-              <button type="button" className="btn sm" onClick={() => (treeError ? loadTree(ref, { fresh: true }) : loadDir(dirPath))}><RefreshCw size={13} /> 重新加载</button>
+              <div className="banner error" style={{ marginBottom: 8 }}><CircleAlert size={14} /><div>{tr('文件树加载失败')}</div></div>
+              <button type="button" className="btn sm" onClick={() => (treeError ? loadTree(ref, { fresh: true }) : loadDir(dirPath))}><RefreshCw size={13} /> {tr('重新加载')}</button>
             </div>
           )}
           {!treeLoading && !filter && dirPath && (
             <button type="button" className="tree-row" onClick={() => { const parent = dirPath.split('/').slice(0, -1).join('/'); setDirPath(parent); }}>
               <span className="tree-ic"><FolderOpen size={15} /></span>
-              <span className="tree-name" style={{ color: 'var(--muted)' }}>.. 返回上级</span>
+              <span className="tree-name" style={{ color: 'var(--muted)' }}>{tr('.. 返回上级')}</span>
             </button>
           )}
           {!treeLoading && (filteredEntries || []).map((entry) => (
@@ -446,15 +447,15 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
       return (
         <div className="preview-empty">
           <div className="big-ic"><Eye size={25} /></div>
-          <div style={{ fontWeight: 750, fontSize: 15, color: 'var(--ink)' }}>选择一个文件开始阅读</div>
-          <div style={{ maxWidth: 320, fontSize: 13, lineHeight: 1.65 }}>支持语法高亮的源码、Markdown 渲染、图片与音视频预览；内容经主进程多线路获取。</div>
+          <div style={{ fontWeight: 750, fontSize: 15, color: 'var(--ink)' }}>{tr('选择一个文件开始阅读')}</div>
+          <div style={{ maxWidth: 320, fontSize: 13, lineHeight: 1.65 }}>{tr('支持语法高亮的源码、Markdown 渲染、图片与音视频预览；内容经主进程多线路获取。')}</div>
         </div>
       );
     }
     if (preview.status === 'loading') {
       return (
         <div className="preview-empty">
-          <Spinner size={24} /><div style={{ marginTop: 4 }}>正在获取 {preview.name}…</div>
+          <Spinner size={24} /><div style={{ marginTop: 4 }}>{tr('正在获取 {name}…', { name: preview.name })}</div>
         </div>
       );
     }
@@ -467,7 +468,7 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
             onRetry={() => openFile(preview.path)}
             onOpenSettings={() => navigate({ view: 'settings' })}
             extraActions={(
-              <button type="button" className="btn sm" onClick={() => openRawInBrowser(rawExternalUrl)}><ExternalLink size={13} /> 在浏览器查看原始文件</button>
+              <button type="button" className="btn sm" onClick={() => openRawInBrowser(rawExternalUrl)}><ExternalLink size={13} /> {tr('在浏览器查看原始文件')}</button>
             )}
           />
         </div>
@@ -477,9 +478,9 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
       return (
         <div className="preview-empty">
           <div className="big-ic"><FileArchive size={25} /></div>
-          <div style={{ fontWeight: 750, fontSize: 15, color: 'var(--ink)' }}>二进制文件（{formatBytes(preview.size)}）</div>
-          <div style={{ maxWidth: 340, fontSize: 13 }}>该文件不是文本，无法在线显示预览。可以复制原始文件直链在浏览器中打开。</div>
-          <button type="button" className="btn sm" style={{ marginTop: 6 }} onClick={async () => { await copyText(rawExternalUrl); toast('已复制原始文件直链', 'ok'); }}><Copy size={13} /> 复制直链</button>
+          <div style={{ fontWeight: 750, fontSize: 15, color: 'var(--ink)' }}>{tr('二进制文件（{size}）', { size: formatBytes(preview.size) })}</div>
+          <div style={{ maxWidth: 340, fontSize: 13 }}>{tr('该文件不是文本，无法在线显示预览。可以复制原始文件直链在浏览器中打开。')}</div>
+          <button type="button" className="btn sm" style={{ marginTop: 6 }} onClick={async () => { await copyText(rawExternalUrl); toast(tr('已复制原始文件直链'), 'ok'); }}><Copy size={13} /> {tr('复制直链')}</button>
         </div>
       );
     }
@@ -487,10 +488,10 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
       return (
         <div className="preview-empty">
           <div className="big-ic"><FileText size={25} /></div>
-          <div style={{ fontWeight: 750, fontSize: 15, color: 'var(--ink)' }}>PDF 文档（{formatBytes(preview.size)}）</div>
-          <div style={{ maxWidth: 340, fontSize: 13 }}>PDF 内容在应用内以只读方式打开，原始文件可在浏览器中查看。</div>
-          <button type="button" className="btn sm" style={{ marginTop: 6 }} onClick={async () => { const ok = await openRawInBrowser(preview.rawUrl); if (!ok) toast('无法打开链接', 'err'); }}>
-            <ExternalLink size={13} /> 打开 PDF 原始文件
+          <div style={{ fontWeight: 750, fontSize: 15, color: 'var(--ink)' }}>{tr('PDF 文档（{size}）', { size: formatBytes(preview.size) })}</div>
+          <div style={{ maxWidth: 340, fontSize: 13 }}>{tr('PDF 内容在应用内以只读方式打开，原始文件可在浏览器中查看。')}</div>
+          <button type="button" className="btn sm" style={{ marginTop: 6 }} onClick={async () => { const ok = await openRawInBrowser(preview.rawUrl); if (!ok) toast(tr('无法打开链接'), 'err'); }}>
+            <ExternalLink size={13} /> {tr('打开 PDF 原始文件')}
           </button>
         </div>
       );
@@ -500,13 +501,13 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
         <>
           <div className="image-preview">
             <img src={preview.dataUrl} alt={preview.name} draggable="false" />
-            <span className="cap">{preview.name} · {formatBytes(preview.size)} · 图片预览</span>
+            <span className="cap">{tr('{name} · {size} · 图片预览', { name: preview.name, size: formatBytes(preview.size) })}</span>
           </div>
           <div className="file-facts">
-            <span><FileImage size={13} /> 类型：图片</span>
-            <span>大小：{formatBytes(preview.size)}</span>
-            <span>来源：{preview.fromCache ? '本地缓存' : '在线获取'}</span>
-            <button type="button" className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={async () => { await copyText(preview.dataUrl); toast('已复制图片（Base64 Data URL）', 'ok'); }}><Copy size={13} /> 复制图片</button>
+            <span><FileImage size={13} /> {tr('类型：图片')}</span>
+            <span>{tr('大小：{size}', { size: formatBytes(preview.size) })}</span>
+            <span>{tr('来源：{source}', { source: preview.fromCache ? tr('本地缓存') : tr('在线获取') })}</span>
+            <button type="button" className="btn ghost sm" style={{ marginLeft: 'auto' }} onClick={async () => { await copyText(preview.dataUrl); toast(tr('已复制图片（Base64 Data URL）'), 'ok'); }}><Copy size={13} /> {tr('复制图片')}</button>
           </div>
         </>
       );
@@ -541,17 +542,17 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
                 return resolveReadmeUrl(owner, repo, ref, dir ? `${dir}/README.md` : 'README.md', href);
               }}
               onOpenLink={(url) => openGithubInBrowser(url, settings)}
-              onCopyCode={async (code) => { await copyText(code); toast('已复制代码块', 'ok'); }}
+              onCopyCode={async (code) => { await copyText(code); toast(tr('已复制代码块'), 'ok'); }}
             />
           </div>
         ) : (
           <CodeView code={preview.text} lang={languageFromPath(preview.path)} path={preview.path} />
         )}
         <div className="file-facts">
-          {preview.truncated && <span style={{ color: 'var(--red)' }}><CircleAlert size={13} /> 文件较大，仅显示前 400 KB</span>}
+          {preview.truncated && <span style={{ color: 'var(--red)' }}><CircleAlert size={13} /> {tr('文件较大，仅显示前 400 KB')}</span>}
           <span className="spacer" />
-          <button type="button" className="btn ghost sm" onClick={async () => { await copyText(preview.text); toast('已复制文件内容', 'ok'); }}><Copy size={13} /> 复制全文</button>
-          <button type="button" className="btn ghost sm" onClick={() => openRawInBrowser(rawExternalUrl)}><ExternalLink size={13} /> 查看原始文件</button>
+          <button type="button" className="btn ghost sm" onClick={async () => { await copyText(preview.text); toast(tr('已复制文件内容'), 'ok'); }}><Copy size={13} /> {tr('复制全文')}</button>
+          <button type="button" className="btn ghost sm" onClick={() => openRawInBrowser(rawExternalUrl)}><ExternalLink size={13} /> {tr('查看原始文件')}</button>
         </div>
       </>
     );
@@ -564,20 +565,20 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
       <div className="files-toolbar">
         <div className="ref-select-wrap" ref={refBoxRef}>
           <FolderTree size={14} className="ref-ic" />
-          <button type="button" className="btn sm" style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }} onClick={() => setRefOpen((v) => !v)} title="切换分支或标签">
-            {ref || '选择分支'} <span className="faint">▾</span>
+          <button type="button" className="btn sm" style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }} onClick={() => setRefOpen((v) => !v)} title={tr('切换分支或标签')}>
+            {ref || tr('选择分支')} <span className="faint">▾</span>
           </button>
           {refOpen && (
             <div className="card" style={{ position: 'absolute', top: 36, left: 0, zIndex: 30, width: 280, maxHeight: 360, overflowY: 'auto', padding: 6, boxShadow: 'var(--shadow-pop)' }}>
-              {branches.length > 0 && <div style={{ padding: '5px 8px', fontSize: 11, fontWeight: 700, color: 'var(--faint)', letterSpacing: '0.06em' }}>分支</div>}
+              {branches.length > 0 && <div style={{ padding: '5px 8px', fontSize: 11, fontWeight: 700, color: 'var(--faint)', letterSpacing: '0.06em' }}>{tr('分支')}</div>}
               {branches.map((b) => (
                 <button key={b} type="button" className={`tree-row ${ref === b ? 'active' : ''}`} onClick={() => changeRef(b, 'branch')}>
                   <span className="tree-ic">{b === defaultBranch ? <FolderOpen size={14} /> : <Folder size={14} />}</span>
                   <span className="tree-name mono">{b}</span>
-                  {b === defaultBranch && <span className="tiny" style={{ color: 'var(--amber-deep)', fontWeight: 700 }}>默认</span>}
+                  {b === defaultBranch && <span className="tiny" style={{ color: 'var(--amber-deep)', fontWeight: 700 }}>{tr('默认')}</span>}
                 </button>
               ))}
-              {tags.length > 0 && <div style={{ padding: '8px 8px 4px', fontSize: 11, fontWeight: 700, color: 'var(--faint)', letterSpacing: '0.06em', borderTop: '1px dashed var(--line)', marginTop: 4 }}>标签</div>}
+              {tags.length > 0 && <div style={{ padding: '8px 8px 4px', fontSize: 11, fontWeight: 700, color: 'var(--faint)', letterSpacing: '0.06em', borderTop: '1px dashed var(--line)', marginTop: 4 }}>{tr('标签')}</div>}
               {tags.map((t) => (
                 <button key={t} type="button" className={`tree-row ${ref === t ? 'active' : ''}`} onClick={() => changeRef(t, 'branch')}>
                   <span className="tree-ic">🏷</span>
@@ -588,14 +589,14 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
           )}
         </div>
         <span className="small muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          {tree && !treeTruncated ? `共 ${tree.filter((e) => e.type === 'dir').length} 个目录 · ${tree.filter((e) => e.type === 'file').length} 个文件` : (treeLoading ? '正在索引文件树…' : (treeTruncated ? '目录较大，已按需加载' : ''))}
+          {tree && !treeTruncated ? tr('共 {dirs} 个目录 · {files} 个文件', { dirs: tree.filter((e) => e.type === 'dir').length, files: tree.filter((e) => e.type === 'file').length }) : (treeLoading ? tr('正在索引文件树…') : (treeTruncated ? tr('目录较大，已按需加载') : ''))}
         </span>
         <span className="spacer" />
-        <button type="button" className="btn ghost sm" onClick={() => { loadTree(ref, { fresh: true }); if (useDirApi) loadDir(dirPath); }} title="刷新文件树">
-          <RefreshCw size={13} className={treeLoading ? 'spin' : ''} /> 刷新
+        <button type="button" className="btn ghost sm" onClick={() => { loadTree(ref, { fresh: true }); if (useDirApi) loadDir(dirPath); }} title={tr('刷新文件树')}>
+          <RefreshCw size={13} className={treeLoading ? 'spin' : ''} /> {tr('刷新')}
         </button>
-        <button type="button" className="btn sm" onClick={async () => { await copyText(externalFileUrl); toast('已复制 GitHub 链接', 'ok'); }}><ExternalLink size={13} /> 复制 GitHub 链接</button>
-        <button type="button" className="btn sm" onClick={() => openGithubInBrowser(externalFileUrl, settings)}><ExternalLink size={13} /> 在浏览器打开</button>
+        <button type="button" className="btn sm" onClick={async () => { await copyText(externalFileUrl); toast(tr('已复制 GitHub 链接'), 'ok'); }}><ExternalLink size={13} /> {tr('复制 GitHub 链接')}</button>
+        <button type="button" className="btn sm" onClick={() => openGithubInBrowser(externalFileUrl, settings)}><ExternalLink size={13} /> {tr('在浏览器打开')}</button>
       </div>
 
       <div className="files-layout">
@@ -612,15 +613,15 @@ export function FilesTab({ owner, repo, repoData, defaultBranch, settings, toast
               ) : (
                 <>
                   <FolderOpen size={15} color="var(--amber-deep)" />
-                  <span>预览</span>
+                  <span>{tr('预览')}</span>
                 </>
               )}
             </div>
             <span className="spacer" />
             {preview.status === 'ready' && (
               <>
-                {preview.fromCache && <span className="chip" style={{ height: 22, fontSize: 11 }}>缓存快照</span>}
-                <button type="button" className="btn ghost sm" title="重新获取该文件" onClick={() => openFile(selectedPath)}><RefreshCw size={13} /></button>
+                {preview.fromCache && <span className="chip" style={{ height: 22, fontSize: 11 }}>{tr('缓存快照')}</span>}
+                <button type="button" className="btn ghost sm" title={tr('重新获取该文件')} onClick={() => openFile(selectedPath)}><RefreshCw size={13} /></button>
               </>
             )}
           </div>

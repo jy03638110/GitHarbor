@@ -4,6 +4,7 @@
  * The actual transfer runs in the main process and emits progress events.
  */
 import { useEffect, useState } from 'react';
+import { tr } from './i18n.js';
 
 let state = { byRequest: {}, byKey: {} }; // byKey: `${owner}/${repo}@${tag}::${file}` -> requestId
 let historyState = { items: [], loaded: false, loading: false };
@@ -132,7 +133,7 @@ export async function startDownload({ owner, repo, tag, file, size, token }) {
           ...state.byRequest,
           [requestId]: {
             ...cur, status: 'error',
-            error: { code: 'REQUEST_FAILED', title: '下载未能启动', message: '无法与桌面服务通信。', hint: '请重试，或重启 GitHarbor。' },
+            error: { code: 'REQUEST_FAILED', title: tr('下载未能启动'), message: tr('无法与桌面服务通信。'), hint: tr('请重试，或重启 GitHarbor。') },
           },
         },
       });
@@ -214,7 +215,7 @@ export async function removeDownload(id, opts = {}) {
     return {
       ok: false,
       items: historyState.items,
-      error: { code: 'REQUEST_FAILED', title: '操作失败', message: '无法与桌面服务通信。', hint: '请重试，或重启 GitHarbor。' },
+      error: { code: 'REQUEST_FAILED', title: tr('操作失败'), message: tr('无法与桌面服务通信。'), hint: tr('请重试，或重启 GitHarbor。') },
     };
   }
 }

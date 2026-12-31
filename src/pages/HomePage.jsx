@@ -7,6 +7,7 @@ import { Avatar } from '../components/Avatar.jsx';
 import { ErrorState, EmptyState, SkeletonList } from '../components/ErrorState.jsx';
 import { compactNumber, formatNumber, timeAgo, languageColor, splitRepo } from '../shared/format.js';
 import { parseSmartInput } from '../shared/url.js';
+import { tr } from '../i18n.js';
 
 const QUICK_SEARCHES = ['electron/electron', 'microsoft/vscode', 'ollama/ollama', 'langgenius/dify'];
 
@@ -158,10 +159,10 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
     <div className="page">
       <section className="home-hero">
         <div className="hero-content">
-          <span className="hero-eyebrow"><span className="dot" />GitHub Harbor · 稳定抵达每一个仓库</span>
-          <h1>跨过网络波动，<br /><em>直达</em> GitHub 的核心内容。</h1>
+          <span className="hero-eyebrow"><span className="dot" />{tr('GitHub Harbor · 稳定抵达每一个仓库')}</span>
+          <h1>{tr('跨过网络波动，')}<br /><em>{tr('直达')}</em>{tr(' GitHub 的核心内容。')}</h1>
           <p className="hero-sub">
-            智能选择最快可用线路，稳定浏览仓库、源码文件、Issues 与 Releases。输入仓库名、粘贴链接，或直接搜索。
+            {tr('智能选择最快可用线路，稳定浏览仓库、源码文件、Issues 与 Releases。输入仓库名、粘贴链接，或直接搜索。')}
           </p>
           <div className="hero-search">
             <Search size={19} className="search-ic" />
@@ -170,17 +171,17 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') submit(query); }}
-              placeholder="搜索仓库，或粘贴 github.com 链接 / owner/repo…"
+              placeholder={tr('搜索仓库，或粘贴 github.com 链接 / owner/repo…')}
               spellCheck={false}
-              aria-label="搜索仓库或粘贴链接"
+              aria-label={tr('搜索仓库或粘贴链接')}
             />
             <kbd>Enter</kbd>
             <button type="button" className="btn amber" onClick={() => submit(query)}>
-              搜索
+              {tr('搜索')}
             </button>
           </div>
           <div className="hero-quick">
-            <span className="label">试试看</span>
+            <span className="label">{tr('试试看')}</span>
             {QUICK_SEARCHES.map((q) => (
               <button key={q} type="button" onClick={() => submit(q)}>{q}</button>
             ))}
@@ -192,8 +193,8 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
         <section>
           <div className="section-head">
             <div>
-              <h2><Sparkles size={19} color="var(--amber-deep)" /> 高星精选</h2>
-              <div className="sub">GitHub 上星标最多的项目，适合作为探索起点</div>
+              <h2><Sparkles size={19} color="var(--amber-deep)" /> {tr('高星精选')}</h2>
+              <div className="sub">{tr('GitHub 上星标最多的项目，适合作为探索起点')}</div>
             </div>
           </div>
           <div className="featured-grid">
@@ -202,13 +203,13 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
               return (
                 <article key={repo.id} className="featured-card" onClick={() => navigate({ view: 'repo', owner, repo: name })}>
                   <span className="featured-rank">{String(idx + 1).padStart(2, '0')}</span>
-                  <div className="featured-label"><TrendingUp size={13} /> No.{idx + 1} · {repo.language || '多语言'}</div>
+                  <div className="featured-label"><TrendingUp size={13} /> No.{idx + 1} · {repo.language || tr('多语言')}</div>
                   <div className="featured-name"><span className="owner">{owner} / </span>{name}</div>
-                  <div className="featured-desc clamp-3">{repo.description || '这个仓库的主人还没有填写简介。'}</div>
+                  <div className="featured-desc clamp-3">{repo.description || tr('这个仓库的主人还没有填写简介。')}</div>
                   <div className="featured-stats">
                     <span className="meta-stat"><Star size={13} /> <strong>{formatNumber(repo.stargazers_count)}</strong></span>
                     <span className="meta-stat"><GitFork size={13} /> <strong>{compactNumber(repo.forks_count)}</strong></span>
-                    <span className="meta-stat"><span className="lang-dot" style={{ background: languageColor(repo.language) }} /> {repo.language || '未知语言'}</span>
+                    <span className="meta-stat"><span className="lang-dot" style={{ background: languageColor(repo.language) }} /> {repo.language || tr('未知语言')}</span>
                   </div>
                 </article>
               );
@@ -222,22 +223,22 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
 
       <div className="section-head">
         <div>
-          <h2><Layers size={19} color="var(--amber-deep)" /> 发现仓库</h2>
-          <div className="sub">{FEEDS.find((f) => f.id === feed)?.desc}</div>
+          <h2><Layers size={19} color="var(--amber-deep)" /> {tr('发现仓库')}</h2>
+          <div className="sub">{tr(FEEDS.find((f) => f.id === feed)?.desc || '')}</div>
         </div>
         <div className="filter-row">
-          <div className="seg" role="tablist" aria-label="仓库榜单">
+          <div className="seg" role="tablist" aria-label={tr('仓库榜单')}>
             {FEEDS.map((f) => {
               const Icon = f.icon;
               return (
                 <button key={f.id} role="tab" aria-selected={feed === f.id} className={feed === f.id ? 'active' : ''} onClick={() => { if (feed !== f.id) setFeed(f.id); }}>
-                  <Icon size={13} /> {f.label}
+                  <Icon size={13} /> {tr(f.label)}
                 </button>
               );
             })}
           </div>
-          <button type="button" className="btn sm" onClick={() => loadFeed(feed, { fresh: true })} disabled={loading || refreshing} title="跳过缓存重新获取">
-            <RefreshCw size={13} className={refreshing ? 'spin' : ''} /> 刷新
+          <button type="button" className="btn sm" onClick={() => loadFeed(feed, { fresh: true })} disabled={loading || refreshing} title={tr('跳过缓存重新获取')}>
+            <RefreshCw size={13} className={refreshing ? 'spin' : ''} /> {tr('刷新')}
           </button>
         </div>
       </div>
@@ -251,7 +252,7 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
         />
       )}
       {!loading && !error && items.length === 0 && (
-        <div className="card"><EmptyState icon={Search} title="暂时没有可展示的仓库" description="GitHub 暂未返回结果，请点击刷新重试。" /></div>
+        <div className="card"><EmptyState icon={Search} title={tr('暂时没有可展示的仓库')} description={tr('GitHub 暂未返回结果，请点击刷新重试。')} /></div>
       )}
       {items.length > 0 && (
         <div className="repo-grid">
@@ -262,10 +263,10 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
               <article key={repo.id} className={`repo-card ${isNew ? 'is-new' : ''}`} onClick={() => navigate({ view: 'repo', owner, repo: name })}>
                 <div className="repo-card-top">
                   <Avatar id={repo.owner.id} login={repo.owner.login} size="sm" />
-                  {isNew && <span className="trend-badge"><Flame size={11} /> 新星</span>}
+                  {isNew && <span className="trend-badge"><Flame size={11} /> {tr('新星')}</span>}
                   <span className="repo-card-name truncate"><span className="owner">{owner} / </span>{name}</span>
                 </div>
-                <div className="repo-card-desc clamp-2">{repo.description || '这个仓库的主人还没有填写简介。'}</div>
+                <div className="repo-card-desc clamp-2">{repo.description || tr('这个仓库的主人还没有填写简介。')}</div>
                 {Array.isArray(repo.topics) && repo.topics.length > 0 && (
                   <div className="row gap-6 wrap" style={{ marginTop: -2 }}>
                     {repo.topics.slice(0, 3).map((t) => <span key={t} className="topic-tag"># {t}</span>)}
@@ -277,7 +278,7 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
                   )}
                   <span className="meta-stat"><Star size={13} /> <strong>{compactNumber(repo.stargazers_count)}</strong></span>
                   <span className="meta-stat"><GitFork size={13} /> <strong>{compactNumber(repo.forks_count)}</strong></span>
-                  <span className="meta-stat" style={{ marginLeft: 'auto' }}>{repo.pushed_at ? `${timeAgo(repo.pushed_at)}更新` : ''}</span>
+                  <span className="meta-stat" style={{ marginLeft: 'auto' }}>{repo.pushed_at ? tr('{time}更新', { time: timeAgo(repo.pushed_at) }) : ''}</span>
                 </div>
               </article>
             );
@@ -289,12 +290,12 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
         <div className="card">
           <div className="card-head">
             <Activity size={16} color="var(--amber-deep)" />
-            <h3>最近访问</h3>
+            <h3>{tr('最近访问')}</h3>
             <span className="count">{recentList.length}/5</span>
           </div>
           {recentList.length === 0 ? (
             <div style={{ padding: '20px 20px 22px', color: 'var(--muted)', fontSize: 13 }}>
-              还没有访问记录。打开任意仓库后，它会出现在这里，方便下次快速返回。
+              {tr('还没有访问记录。打开任意仓库后，它会出现在这里，方便下次快速返回。')}
             </div>
           ) : (
             <div className="mini-list">
@@ -312,7 +313,7 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
         <div className="card" style={{ background: 'linear-gradient(160deg, #fffdf9, #faf4e6)' }}>
           <div className="card-head" style={{ borderBottomColor: 'transparent', paddingBottom: 4 }}>
             <Bookmark size={16} color="var(--amber-deep)" />
-            <h3>使用小贴士</h3>
+            <h3>{tr('使用小贴士')}</h3>
           </div>
           <div style={{ padding: '8px 22px 22px', display: 'flex', flexDirection: 'column', gap: 13 }}>
             {[
@@ -323,13 +324,13 @@ export function HomePage({ settings, navigate, toast, searchFocusSignal }) {
               <div key={title} style={{ display: 'flex', gap: 11 }}>
                 <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--amber)', marginTop: 7, flex: 'none' }} />
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 13.5 }}>{title}</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.65, marginTop: 1 }}>{desc}</div>
+                  <div style={{ fontWeight: 700, fontSize: 13.5 }}>{tr(title)}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.65, marginTop: 1 }}>{tr(desc)}</div>
                 </div>
               </div>
             ))}
             <button type="button" className="btn sm" style={{ alignSelf: 'flex-start', marginTop: 2 }} onClick={() => navigate({ view: 'settings' })}>
-              打开线路与设置 <ArrowUpRight size={13} />
+              {tr('打开线路与设置')} <ArrowUpRight size={13} />
             </button>
           </div>
         </div>

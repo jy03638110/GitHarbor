@@ -6,6 +6,7 @@ import { api, AbortToken, isAbort, openGithubInBrowser } from '../api.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { ErrorState, EmptyState, SkeletonList } from '../components/ErrorState.jsx';
 import { compactNumber, formatNumber, timeAgo, formatDate, languageColor, splitRepo } from '../shared/format.js';
+import { tr } from '../i18n.js';
 
 const SORTS = [
   { id: 'best', label: '最佳匹配', sort: '' },
@@ -46,7 +47,7 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
       ? settings.bookmarks.filter((b) => !(b.owner === owner && b.repo === repo))
       : [{ owner, repo, addedAt: Date.now() }, ...(settings.bookmarks || [])].slice(0, 60);
     window.gh.settings.update({ bookmarks: next });
-    toast(exists ? '已取消收藏' : `已收藏 ${owner}/${repo}`, 'ok');
+    toast(exists ? tr('已取消收藏') : tr('已收藏 {repo}', { repo: `${owner}/${repo}` }), 'ok');
   };
 
   const load = useCallback(async ({ fresh = false, targetPage = page } = {}) => {
@@ -126,9 +127,9 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
   return (
     <div className="page">
       <div className="breadcrumb" style={{ marginBottom: 12 }}>
-        <button type="button" onClick={() => navigate({ view: 'home' })}>发现</button>
+        <button type="button" onClick={() => navigate({ view: 'home' })}>{tr('发现')}</button>
         <span>/</span>
-        <span className="cur">搜索</span>
+        <span className="cur">{tr('搜索')}</span>
       </div>
       <div className="section-head" style={{ margin: '0 2px 16px', alignItems: 'center' }}>
         <div style={{ minWidth: 0 }}>
@@ -136,11 +137,16 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
             <Search size={20} color="var(--amber-deep)" /> “{q}”
           </h2>
           <div className="sub">
-            {data ? `在 GitHub 上找到约 ${formatNumber(total)} 个仓库${data.incomplete_results ? '（结果可能不完整）' : ''}` : '正在搜索 GitHub 仓库…'}
+            {data
+              ? tr('在 GitHub 上找到约 {total} 个仓库{incomplete}', {
+                total: formatNumber(total),
+                incomplete: data.incomplete_results ? tr('（结果可能不完整）') : '',
+              })
+              : tr('正在搜索 GitHub 仓库…')}
           </div>
         </div>
         <button type="button" className="btn sm" onClick={() => load({ fresh: true })} disabled={loading || refreshing}>
-          <RefreshCw size={13} className={loading || refreshing ? 'spin' : ''} /> 刷新
+          <RefreshCw size={13} className={loading || refreshing ? 'spin' : ''} /> {tr('刷新')}
         </button>
       </div>
 
@@ -153,45 +159,45 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
               style={{ paddingLeft: 34 }}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="搜索仓库名称、描述或关键词，支持 language:rust 等限定"
+              placeholder={tr('搜索仓库名称、描述或关键词，支持 language:rust 等限定')}
               spellCheck={false}
-              aria-label="搜索关键词"
+              aria-label={tr('搜索关键词')}
             />
           </div>
-          <button type="submit" className="btn primary"><Search size={14} /> 搜索</button>
+          <button type="submit" className="btn primary"><Search size={14} /> {tr('搜索')}</button>
           <button type="button" className={`btn ${showFilters ? 'amber' : ''}`} onClick={() => setShowFilters((v) => !v)}>
-            <SlidersHorizontal size={14} /> 筛选{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
+            <SlidersHorizontal size={14} /> {tr('筛选')}{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
           </button>
         </div>
         {showFilters && (
           <div className="form-grid" style={{ gridTemplateColumns: '1.2fr 1fr 1fr', paddingTop: 4, borderTop: '1px dashed var(--line)' }}>
             <div className="field">
-              <label><Code2 size={11} style={{ verticalAlign: -1 }} /> 编程语言</label>
-              <input className="input" value={filters.lang} onChange={(e) => setFilters((f) => ({ ...f, lang: e.target.value }))} placeholder="例如 Rust、TypeScript" />
+              <label><Code2 size={11} style={{ verticalAlign: -1 }} /> {tr('编程语言')}</label>
+              <input className="input" value={filters.lang} onChange={(e) => setFilters((f) => ({ ...f, lang: e.target.value }))} placeholder={tr('例如 Rust、TypeScript')} />
             </div>
             <div className="field">
-              <label><Star size={11} style={{ verticalAlign: -1 }} /> 最低星标数</label>
-              <input className="input" type="number" min="0" value={filters.minStars} onChange={(e) => setFilters((f) => ({ ...f, minStars: e.target.value }))} placeholder="例如 1000" />
+              <label><Star size={11} style={{ verticalAlign: -1 }} /> {tr('最低星标数')}</label>
+              <input className="input" type="number" min="0" value={filters.minStars} onChange={(e) => setFilters((f) => ({ ...f, minStars: e.target.value }))} placeholder={tr('例如 1000')} />
             </div>
             <div className="field">
-              <label><Calendar size={11} style={{ verticalAlign: -1 }} /> 创建于之后</label>
+              <label><Calendar size={11} style={{ verticalAlign: -1 }} /> {tr('创建于之后')}</label>
               <input className="input" type="date" value={filters.createdAfter} onChange={(e) => setFilters((f) => ({ ...f, createdAfter: e.target.value }))} />
             </div>
           </div>
         )}
         <div className="row gap-10 wrap" style={{ justifyContent: 'space-between' }}>
-          <div className="seg" role="tablist" aria-label="排序方式">
+          <div className="seg" role="tablist" aria-label={tr('排序方式')}>
             {SORTS.map((s) => (
-              <button key={s.id} type="button" className={sort === s.id ? 'active' : ''} onClick={() => { setSort(s.id); setPage(1); }}>{s.label}</button>
+              <button key={s.id} type="button" className={sort === s.id ? 'active' : ''} onClick={() => { setSort(s.id); setPage(1); }}>{tr(s.label)}</button>
             ))}
           </div>
           <div className="row gap-8">
-            <span className="small muted">每页</span>
-            <select className="select" value={perPage} onChange={(e) => window.gh.settings.update({ pageSize: Number(e.target.value) })} aria-label="每页条数">
-              {[10, 20, 30, 50].map((n) => <option key={n} value={n}>{n} 条</option>)}
+            <span className="small muted">{tr('每页')}</span>
+            <select className="select" value={perPage} onChange={(e) => window.gh.settings.update({ pageSize: Number(e.target.value) })} aria-label={tr('每页条数')}>
+              {[10, 20, 30, 50].map((n) => <option key={n} value={n}>{tr('{n} 条', { n })}</option>)}
             </select>
             {activeFilterCount > 0 && (
-              <button type="button" className="btn ghost sm" onClick={() => setFilters({ lang: '', minStars: '', createdAfter: '' })}>清除筛选</button>
+              <button type="button" className="btn ghost sm" onClick={() => setFilters({ lang: '', minStars: '', createdAfter: '' })}>{tr('清除筛选')}</button>
             )}
           </div>
         </div>
@@ -205,7 +211,7 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
           onOpenSettings={() => navigate({ view: 'settings' })}
           extraActions={(
             <button type="button" className="btn sm" onClick={() => openGithubInBrowser(`https://github.com/search?q=${encodeURIComponent(buildQuery(q, filters, sort))}&type=repositories`, settings)}>
-              <ExternalLink size={13} /> 在 GitHub 网页搜索
+              <ExternalLink size={13} /> {tr('在 GitHub 网页搜索')}
             </button>
           )}
         />
@@ -214,9 +220,9 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
         <div className="card">
           <EmptyState
             icon={Search}
-            title="没有找到匹配的仓库"
-            description="可以尝试缩短关键词、减少筛选条件，或检查拼写后重试。"
-            action={<button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => { setFilters({ lang: '', minStars: '', createdAfter: '' }); setInput(q.split(/\s+/)[0]); navigate({ view: 'search', q: q.split(/\s+/)[0] }); }}>清除筛选重新搜索</button>}
+            title={tr('没有找到匹配的仓库')}
+            description={tr('可以尝试缩短关键词、减少筛选条件，或检查拼写后重试。')}
+            action={<button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => { setFilters({ lang: '', minStars: '', createdAfter: '' }); setInput(q.split(/\s+/)[0]); navigate({ view: 'search', q: q.split(/\s+/)[0] }); }}>{tr('清除筛选重新搜索')}</button>}
           />
         </div>
       )}
@@ -238,14 +244,14 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
                       type="button"
                       className="icon-btn sm"
                       style={{ marginLeft: 'auto', color: saved ? 'var(--amber-deep)' : 'var(--faint)' }}
-                      title={saved ? '取消收藏' : '收藏仓库'}
-                      aria-label={saved ? '取消收藏' : '收藏仓库'}
+                      title={saved ? tr('取消收藏') : tr('收藏仓库')}
+                      aria-label={saved ? tr('取消收藏') : tr('收藏仓库')}
                       onClick={(e) => { e.stopPropagation(); toggleBookmark(owner, name); }}
                     >
                       {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
                     </button>
                   </div>
-                  <div className="repo-card-desc clamp-2">{repo.description || '这个仓库的主人还没有填写简介。'}</div>
+                  <div className="repo-card-desc clamp-2">{repo.description || tr('这个仓库的主人还没有填写简介。')}</div>
                   {Array.isArray(repo.topics) && repo.topics.length > 0 && (
                     <div className="row gap-6 wrap" style={{ marginTop: -2 }}>
                       {repo.topics.slice(0, 4).map((t) => <span key={t} className="topic-tag"># {t}</span>)}
@@ -255,14 +261,14 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
                     {repo.language && <span className="meta-stat"><span className="lang-dot" style={{ background: languageColor(repo.language) }} /> {repo.language}</span>}
                     <span className="meta-stat"><Star size={13} /> <strong>{compactNumber(repo.stargazers_count)}</strong></span>
                     <span className="meta-stat"><GitFork size={13} /> <strong>{compactNumber(repo.forks_count)}</strong></span>
-                    <span className="meta-stat" style={{ marginLeft: 'auto' }}>{repo.pushed_at ? `${timeAgo(repo.pushed_at)}更新` : ''}</span>
+                    <span className="meta-stat" style={{ marginLeft: 'auto' }}>{repo.pushed_at ? tr('{time}更新', { time: timeAgo(repo.pushed_at) }) : ''}</span>
                   </div>
                 </article>
               );
             })}
           </div>
           <div className="pagination">
-            <button type="button" disabled={page <= 1} onClick={() => goPage(page - 1)} aria-label="上一页">‹</button>
+            <button type="button" disabled={page <= 1} onClick={() => goPage(page - 1)} aria-label={tr('上一页')}>‹</button>
             {(() => {
               const nums = [];
               const maxShow = 5;
@@ -276,11 +282,11 @@ export function SearchPage({ q, settings, navigate, toast, savedState, rememberS
               if (end < totalPages) out.push(end < totalPages - 1 ? <span key="e2" className="p-info">…</span> : null, <button key="last" type="button" onClick={() => goPage(totalPages)}>{totalPages}</button>);
               return out;
             })()}
-            <button type="button" disabled={page >= totalPages} onClick={() => goPage(page + 1)} aria-label="下一页">›</button>
-            <span className="p-info">第 {page} / {totalPages} 页</span>
+            <button type="button" disabled={page >= totalPages} onClick={() => goPage(page + 1)} aria-label={tr('下一页')}>›</button>
+            <span className="p-info">{tr('第 {page} / {totalPages} 页', { page, totalPages })}</span>
           </div>
           <div className="row gap-6" style={{ justifyContent: 'center', marginTop: 8 }}>
-            <span className="tiny faint"><Users size={11} style={{ verticalAlign: -1 }} /> 搜索结果由 GitHub Search API 提供，单页上限 100 条 · 数据截至 {formatDate(Date.now())}</span>
+            <span className="tiny faint"><Users size={11} style={{ verticalAlign: -1 }} /> {tr('搜索结果由 GitHub Search API 提供，单页上限 100 条 · 数据截至 {date}', { date: formatDate(Date.now()) })}</span>
           </div>
         </>
       )}

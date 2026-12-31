@@ -10,6 +10,8 @@ import { copyText, appInfo } from '../api.js';
 import {
   useDownloadHistory, refreshDownloadHistory, removeDownload, clearDownloadHistory, openDownloadsFolder,
 } from '../downloads.js';
+import { tr } from '../i18n.js';
+import { localizeErrorInfo } from '../shared/errors.js';
 
 const FILTERS = [
   { id: 'all', label: '全部' },
@@ -53,13 +55,13 @@ export function DownloadsPage({ navigate, toast }) {
   }, [items, query, filter]);
 
   const showError = (error, fallback) => {
-    setActionError(error || { title: '操作失败', message: fallback || '请稍后重试。', hint: '' });
+    setActionError(error || { title: tr('操作失败'), message: fallback || tr('请稍后重试。'), hint: '' });
   };
 
   const handleOpen = async (h) => {
     const res = await window.gh.downloads.openPath(h.path).catch(() => null);
     if (!res || !res.ok || !res.opened) {
-      showError(null, '无法打开该文件，可能已被移动或删除。');
+      showError(null, tr('无法打开该文件，可能已被移动或删除。'));
       refreshDownloadHistory();
     }
   };
@@ -67,14 +69,14 @@ export function DownloadsPage({ navigate, toast }) {
   const handleShowInFolder = async (h) => {
     const res = await window.gh.downloads.showInFolder(h.path).catch(() => null);
     if (!res || !res.ok || !res.shown) {
-      showError(null, '找不到该文件所在位置，可能已被移动或删除。');
+      showError(null, tr('找不到该文件所在位置，可能已被移动或删除。'));
       refreshDownloadHistory();
     }
   };
 
   const handleCopyPath = async (h) => {
     await copyText(h.path);
-    toast('已复制文件路径', 'ok');
+    toast(tr('已复制文件路径'), 'ok');
   };
 
   const handleRemoveRecord = async (h) => {
@@ -84,17 +86,17 @@ export function DownloadsPage({ navigate, toast }) {
     const res = await removeDownload(h.id, { deleteFile: false });
     setBusy(null);
     if (res && res.ok) {
-      toast(h.exists ? '已移除下载记录，本地文件仍保留' : '已移除下载记录', 'ok');
+      toast(h.exists ? tr('已移除下载记录，本地文件仍保留') : tr('已移除下载记录'), 'ok');
     } else {
-      showError(res && res.error, '移除记录失败，请稍后重试。');
+      showError(res && res.error, tr('移除记录失败，请稍后重试。'));
     }
   };
 
   const handleOpenFolder = async () => {
     const res = await openDownloadsFolder();
     if (!res || !res.ok || !res.opened) {
-      showError(null, '无法打开下载目录，请检查目录权限。');
-      toast('无法打开下载目录', 'err');
+      showError(null, tr('无法打开下载目录，请检查目录权限。'));
+      toast(tr('无法打开下载目录'), 'err');
     }
   };
 
@@ -110,9 +112,9 @@ export function DownloadsPage({ navigate, toast }) {
       setBusy(null);
       setConfirm(null);
       if (res && res.ok) {
-        toast('已删除本地文件并移除记录', 'ok');
+        toast(tr('已删除本地文件并移除记录'), 'ok');
       } else {
-        showError(res && res.error, '删除本地文件失败，请稍后重试。');
+        showError(res && res.error, tr('删除本地文件失败，请稍后重试。'));
         if (res && res.error) setConfirm(null);
       }
       return;
@@ -122,8 +124,8 @@ export function DownloadsPage({ navigate, toast }) {
       const res = await clearDownloadHistory();
       setBusy(null);
       setConfirm(null);
-      if (res && res.ok) toast('已清空下载记录，本地文件未受影响', 'ok');
-      else showError(res && res.error, '清空下载记录失败，请稍后重试。');
+      if (res && res.ok) toast(tr('已清空下载记录，本地文件未受影响'), 'ok');
+      else showError(res && res.error, tr('清空下载记录失败，请稍后重试。'));
       return;
     }
     if (confirm.kind === 'clearFiles') {
@@ -133,32 +135,32 @@ export function DownloadsPage({ navigate, toast }) {
       setConfirm(null);
       if (res && res.ok) {
         const n = Number(res.deletedFiles) || 0;
-        toast(n > 0 ? `已清空下载记录，并删除 ${n} 个本地文件` : '已清空下载记录', 'ok');
+        toast(n > 0 ? tr('已清空下载记录，并删除 {n} 个本地文件', { n }) : tr('已清空下载记录'), 'ok');
       } else {
-        showError(res && res.error, '清空下载记录失败，请稍后重试。');
+        showError(res && res.error, tr('清空下载记录失败，请稍后重试。'));
       }
     }
   };
 
   const renderConfirmTitle = () => {
     if (!confirm) return '';
-    if (confirm.kind === 'deleteFile') return '删除本地文件';
-    if (confirm.kind === 'clearFiles') return '清空记录并删除本地文件';
-    return '清空下载记录';
+    if (confirm.kind === 'deleteFile') return tr('删除本地文件');
+    if (confirm.kind === 'clearFiles') return tr('清空记录并删除本地文件');
+    return tr('清空下载记录');
   };
 
   return (
     <div className="page downloads-page">
       <div className="page-head downloads-head">
         <div style={{ minWidth: 0 }}>
-          <span className="eyebrow"><Download size={13} /> 下载管理</span>
-          <h1>历史下载文件</h1>
-          <p>集中管理通过 GitHarbor 下载过的版本发布文件：快速打开、定位所在文件夹，或清理不再需要的记录与本地文件。</p>
+          <span className="eyebrow"><Download size={13} /> {tr('下载管理')}</span>
+          <h1>{tr('历史下载文件')}</h1>
+          <p>{tr('集中管理通过 GitHarbor 下载过的版本发布文件：快速打开、定位所在文件夹，或清理不再需要的记录与本地文件。')}</p>
         </div>
         <div className="row gap-8 wrap downloads-head-actions">
-          <button type="button" className="btn" onClick={handleOpenFolder}><FolderSearch size={14} /> 打开下载目录</button>
+          <button type="button" className="btn" onClick={handleOpenFolder}><FolderSearch size={14} /> {tr('打开下载目录')}</button>
           <button type="button" className="btn" onClick={() => refresh()} disabled={loading}>
-            <RefreshCw size={14} className={loading ? 'spin' : ''} /> 刷新
+            <RefreshCw size={14} className={loading ? 'spin' : ''} /> {tr('刷新')}
           </button>
         </div>
       </div>
@@ -166,49 +168,49 @@ export function DownloadsPage({ navigate, toast }) {
       <div className="dl-dir card">
         <span className="dl-dir-ic"><HardDriveDownload size={16} /></span>
         <div className="dl-dir-main">
-          <div className="dl-dir-k">默认保存位置</div>
-          <div className="dl-dir-path mono truncate" title={info ? info.downloadsDir : ''}>{info ? info.downloadsDir : '读取中…'}</div>
+          <div className="dl-dir-k">{tr('默认保存位置')}</div>
+          <div className="dl-dir-path mono truncate" title={info ? info.downloadsDir : ''}>{info ? info.downloadsDir : tr('读取中…')}</div>
         </div>
         <button
           type="button"
           className="icon-btn sm"
-          title="复制下载目录路径"
-          aria-label="复制下载目录路径"
+          title={tr('复制下载目录路径')}
+          aria-label={tr('复制下载目录路径')}
           disabled={!info || !info.downloadsDir}
-          onClick={async () => { await copyText(info.downloadsDir); toast('已复制下载目录路径', 'ok'); }}
+          onClick={async () => { await copyText(info.downloadsDir); toast(tr('已复制下载目录路径'), 'ok'); }}
         >
           <Copy size={14} />
         </button>
-        <button type="button" className="btn sm" onClick={handleOpenFolder}><FolderOpen size={13} /> 打开文件夹</button>
+        <button type="button" className="btn sm" onClick={handleOpenFolder}><FolderOpen size={13} /> {tr('打开文件夹')}</button>
       </div>
 
       <div className="dl-stats">
         <div className="dl-stat">
           <span className="dl-stat-ic"><History size={17} /></span>
           <div>
-            <div className="dl-stat-k">下载记录</div>
-            <div className="dl-stat-v">{stats.total}<span className="unit">条</span></div>
+            <div className="dl-stat-k">{tr('下载记录')}</div>
+            <div className="dl-stat-v">{stats.total}<span className="unit">{tr('条', { n: stats.total })}</span></div>
           </div>
         </div>
         <div className="dl-stat">
           <span className="dl-stat-ic ok"><CircleCheck size={17} /></span>
           <div>
-            <div className="dl-stat-k">本地仍存在</div>
-            <div className="dl-stat-v">{stats.present}<span className="unit">个文件</span></div>
+            <div className="dl-stat-k">{tr('本地仍存在')}</div>
+            <div className="dl-stat-v">{stats.present}<span className="unit">{tr('个文件', { n: stats.present })}</span></div>
           </div>
         </div>
         <div className="dl-stat">
           <span className="dl-stat-ic amber"><HardDriveDownload size={17} /></span>
           <div>
-            <div className="dl-stat-k">占用空间</div>
+            <div className="dl-stat-k">{tr('占用空间')}</div>
             <div className="dl-stat-v">{formatBytes(stats.totalSize)}</div>
           </div>
         </div>
         <div className="dl-stat">
           <span className="dl-stat-ic muted"><CircleAlert size={17} /></span>
           <div>
-            <div className="dl-stat-k">已被移除</div>
-            <div className="dl-stat-v">{stats.missing}<span className="unit">个</span></div>
+            <div className="dl-stat-k">{tr('已被移除')}</div>
+            <div className="dl-stat-v">{stats.missing}<span className="unit">{tr('个', { n: stats.missing })}</span></div>
           </div>
         </div>
       </div>
@@ -221,17 +223,17 @@ export function DownloadsPage({ navigate, toast }) {
               className="input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索文件名、仓库、版本标签或路径…"
+              placeholder={tr('搜索文件名、仓库、版本标签或路径…')}
               spellCheck={false}
-              aria-label="搜索下载记录"
+              aria-label={tr('搜索下载记录')}
             />
           </div>
-          <div className="seg" role="tablist" aria-label="按本地文件状态筛选">
+          <div className="seg" role="tablist" aria-label={tr('按本地文件状态筛选')}>
             {FILTERS.map((f) => {
               const n = f.id === 'all' ? stats.total : f.id === 'present' ? stats.present : stats.missing;
               return (
                 <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={filter === f.id ? 'active' : ''} onClick={() => setFilter(f.id)}>
-                  {f.label} <span className="n">{n}</span>
+                  {tr(f.label)} <span className="n">{n}</span>
                 </button>
               );
             })}
@@ -239,51 +241,54 @@ export function DownloadsPage({ navigate, toast }) {
           <span className="spacer" />
           <div className="row gap-6 wrap">
             <button type="button" className="btn sm" onClick={() => setConfirm({ kind: 'clear' })} disabled={busy === 'bulk'}>
-              <Trash2 size={13} /> 清空记录
+              <Trash2 size={13} /> {tr('清空记录')}
             </button>
             <button type="button" className="btn sm danger" onClick={() => setConfirm({ kind: 'clearFiles' })} disabled={busy === 'bulk'}>
-              <FileX size={13} /> 清空并删除文件
+              <FileX size={13} /> {tr('清空并删除文件')}
             </button>
           </div>
         </div>
       )}
 
-      {actionError && (
-        <InlineNotice
-          kind="error"
-          icon={CircleAlert}
-          style={{ marginBottom: 12 }}
-          action={<button type="button" className="icon-btn sm" title="关闭提示" aria-label="关闭提示" onClick={() => setActionError(null)}><X size={14} /></button>}
-        >
-          <strong>{actionError.title || '操作失败'}</strong>：{actionError.message}
-          {actionError.hint ? <div style={{ opacity: 0.85, marginTop: 2 }}>{actionError.hint}</div> : null}
-        </InlineNotice>
-      )}
+      {actionError && (() => {
+        const err = localizeErrorInfo(actionError);
+        return (
+          <InlineNotice
+            kind="error"
+            icon={CircleAlert}
+            style={{ marginBottom: 12 }}
+            action={<button type="button" className="icon-btn sm" title={tr('关闭提示')} aria-label={tr('关闭提示')} onClick={() => setActionError(null)}><X size={14} /></button>}
+          >
+            <strong>{err.title || tr('操作失败')}</strong>{tr('：')}{err.message}
+            {err.hint ? <div style={{ opacity: 0.85, marginTop: 2 }}>{err.hint}</div> : null}
+          </InlineNotice>
+        );
+      })()}
 
       {!loaded && loading ? (
         <div className="card card-pad">
-          <div className="row gap-8" style={{ color: 'var(--muted)', fontSize: 13 }}><Spinner size={14} /> 正在读取下载记录…</div>
+          <div className="row gap-8" style={{ color: 'var(--muted)', fontSize: 13 }}><Spinner size={14} /> {tr('正在读取下载记录…')}</div>
         </div>
       ) : items.length === 0 ? (
         <div className="card">
           <EmptyState
             icon={History}
-            title="还没有下载记录"
-            description="在仓库的「版本发布」标签页中下载 Release 附件后，文件会记录在这里，方便随时打开、定位文件夹或清理本地文件。"
-            action={<button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => navigate({ view: 'home' })}><Download size={13} /> 去发现仓库</button>}
+            title={tr('还没有下载记录')}
+            description={tr('在仓库的「版本发布」标签页中下载 Release 附件后，文件会记录在这里，方便随时打开、定位文件夹或清理本地文件。')}
+            action={<button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => navigate({ view: 'home' })}><Download size={13} /> {tr('去发现仓库')}</button>}
           />
         </div>
       ) : filtered.length === 0 ? (
         <div className="card">
           <EmptyState
             icon={Search}
-            title="没有符合条件的下载记录"
-            description={query.trim() ? '试试更换关键词，或切换上方的状态筛选。' : '当前筛选条件下没有记录，切换为「全部」即可查看所有下载。'}
-            action={<button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => { setQuery(''); setFilter('all'); }}>清除筛选条件</button>}
+            title={tr('没有符合条件的下载记录')}
+            description={query.trim() ? tr('试试更换关键词，或切换上方的状态筛选。') : tr('当前筛选条件下没有记录，切换为「全部」即可查看所有下载。')}
+            action={<button type="button" className="btn sm" style={{ marginTop: 10 }} onClick={() => { setQuery(''); setFilter('all'); }}>{tr('清除筛选条件')}</button>}
           />
         </div>
       ) : (
-        <div className="card dl-list" role="list" aria-label="历史下载文件">
+        <div className="card dl-list" role="list" aria-label={tr('历史下载文件')}>
           {filtered.map((h) => {
             const [owner, repo] = String(h.repo || '').split('/');
             const rowBusy = busy === h.id;
@@ -294,9 +299,9 @@ export function DownloadsPage({ navigate, toast }) {
                   <div className="dl-file-line">
                     <span className="dl-name truncate" title={h.file}>{h.file}</span>
                     {h.exists ? (
-                      <span className="chip green dl-badge"><CircleCheck size={11} /> 本地存在</span>
+                      <span className="chip green dl-badge"><CircleCheck size={11} /> {tr('本地存在')}</span>
                     ) : (
-                      <span className="chip dl-badge dl-badge--missing"><CircleAlert size={11} /> 文件已移除</span>
+                      <span className="chip dl-badge dl-badge--missing"><CircleAlert size={11} /> {tr('文件已移除')}</span>
                     )}
                   </div>
                   <div className="dl-meta">
@@ -304,13 +309,13 @@ export function DownloadsPage({ navigate, toast }) {
                       <button
                         type="button"
                         className="dl-repo-link"
-                        title="打开所属仓库的版本发布"
+                        title={tr('打开所属仓库的版本发布')}
                         onClick={() => navigate({ view: 'repo', owner, repo, tab: 'releases', releaseTag: h.tag })}
                       >
                         {h.repo}
                       </button>
                     ) : (
-                      <span>{h.repo || '未知仓库'}</span>
+                      <span>{h.repo || tr('未知仓库')}</span>
                     )}
                     <span className="sep">·</span>
                     <span className="mono dl-tag" title={h.tag}>{h.tag}</span>
@@ -322,20 +327,20 @@ export function DownloadsPage({ navigate, toast }) {
                   <div className="dl-path mono truncate" title={h.path}>{h.path}</div>
                 </div>
                 <div className="dl-actions">
-                  <button type="button" className="btn sm" disabled={!h.exists || rowBusy} onClick={() => handleOpen(h)} title={h.exists ? '使用系统默认程序打开' : '本地文件已不存在'}>
-                    <Play size={13} /> 打开
+                  <button type="button" className="btn sm" disabled={!h.exists || rowBusy} onClick={() => handleOpen(h)} title={h.exists ? tr('使用系统默认程序打开') : tr('本地文件已不存在')}>
+                    <Play size={13} /> {tr('打开')}
                   </button>
-                  <button type="button" className="icon-btn sm" disabled={!h.exists || rowBusy} onClick={() => handleShowInFolder(h)} title="在文件夹中显示" aria-label="在文件夹中显示">
+                  <button type="button" className="icon-btn sm" disabled={!h.exists || rowBusy} onClick={() => handleShowInFolder(h)} title={tr('在文件夹中显示')} aria-label={tr('在文件夹中显示')}>
                     <FolderOpen size={15} />
                   </button>
-                  <button type="button" className="icon-btn sm" disabled={rowBusy} onClick={() => handleCopyPath(h)} title="复制文件路径" aria-label="复制文件路径">
+                  <button type="button" className="icon-btn sm" disabled={rowBusy} onClick={() => handleCopyPath(h)} title={tr('复制文件路径')} aria-label={tr('复制文件路径')}>
                     <Copy size={14} />
                   </button>
-                  <button type="button" className="icon-btn sm" disabled={rowBusy || busy === 'bulk'} onClick={() => handleRemoveRecord(h)} title="移除下载记录（保留本地文件）" aria-label="移除下载记录">
+                  <button type="button" className="icon-btn sm" disabled={rowBusy || busy === 'bulk'} onClick={() => handleRemoveRecord(h)} title={tr('移除下载记录（保留本地文件）')} aria-label={tr('移除下载记录')}>
                     {rowBusy ? <Spinner size={13} /> : <Trash2 size={15} />}
                   </button>
                   {h.exists && (
-                    <button type="button" className="icon-btn sm dl-danger" disabled={rowBusy || busy === 'bulk'} onClick={() => setConfirm({ kind: 'deleteFile', item: h })} title="删除本地文件" aria-label="删除本地文件">
+                    <button type="button" className="icon-btn sm dl-danger" disabled={rowBusy || busy === 'bulk'} onClick={() => setConfirm({ kind: 'deleteFile', item: h })} title={tr('删除本地文件')} aria-label={tr('删除本地文件')}>
                       <FileX size={15} />
                     </button>
                   )}
@@ -354,16 +359,16 @@ export function DownloadsPage({ navigate, toast }) {
           onClose={closeConfirm}
           footer={(
             <>
-              <button type="button" className="btn" onClick={closeConfirm} disabled={busy === 'bulk'}>取消</button>
+              <button type="button" className="btn" onClick={closeConfirm} disabled={busy === 'bulk'}>{tr('取消')}</button>
               <button type="button" className={`btn ${confirm.kind === 'clear' ? 'primary' : 'danger solid'}`} onClick={runConfirm} disabled={busy === 'bulk'}>
-                {busy === 'bulk' ? <><Spinner size={13} /> 正在处理…</> : confirm.kind === 'deleteFile' ? '删除文件并移除记录' : confirm.kind === 'clearFiles' ? '删除文件并清空记录' : '清空记录'}
+                {busy === 'bulk' ? <><Spinner size={13} /> {tr('正在处理…')}</> : confirm.kind === 'deleteFile' ? tr('删除文件并移除记录') : confirm.kind === 'clearFiles' ? tr('删除文件并清空记录') : tr('清空记录')}
               </button>
             </>
           )}
         >
           {confirm.kind === 'deleteFile' && (
             <div className="dl-confirm">
-              <p style={{ margin: 0 }}>将永久删除下面这个本地文件，并同时移除它的下载记录，操作不可撤销：</p>
+              <p style={{ margin: 0 }}>{tr('将永久删除下面这个本地文件，并同时移除它的下载记录，操作不可撤销：')}</p>
               <div className="dl-confirm-file">
                 <FileArchive size={14} />
                 <div style={{ minWidth: 0 }}>
@@ -375,17 +380,17 @@ export function DownloadsPage({ navigate, toast }) {
           )}
           {confirm.kind === 'clear' && (
             <p style={{ margin: 0 }}>
-              将清空全部 <strong>{stats.total}</strong> 条下载记录。本地已下载的 <strong>{stats.present}</strong> 个文件会继续保留在下载目录中，不会被删除。
+              {tr('将清空全部 ')}<strong>{stats.total}</strong>{tr(' 条下载记录。本地已下载的 ')}<strong>{stats.present}</strong>{tr(' 个文件会继续保留在下载目录中，不会被删除。')}
             </p>
           )}
           {confirm.kind === 'clearFiles' && (
             <div className="dl-confirm">
               <p style={{ margin: 0 }}>
-                将清空全部 <strong>{stats.total}</strong> 条下载记录，并<strong>永久删除</strong>其中仍存在的 <strong>{stats.present}</strong> 个本地文件（共 {formatBytes(stats.totalSize)}）。
+                {tr('将清空全部 ')}<strong>{stats.total}</strong>{tr(' 条下载记录，并')}<strong>{tr('永久删除')}</strong>{tr('其中仍存在的 ')}<strong>{stats.present}</strong>{tr(' 个本地文件（共 {size}）。', { size: formatBytes(stats.totalSize) })}
               </p>
               <div className="banner error" style={{ marginTop: 10, padding: '8px 12px', fontSize: 12.5 }}>
                 <CircleAlert size={14} />
-                <div>此操作不可撤销；正在被其他程序占用的文件可能无法删除，其记录仍会被清空。</div>
+                <div>{tr('此操作不可撤销；正在被其他程序占用的文件可能无法删除，其记录仍会被清空。')}</div>
               </div>
             </div>
           )}

@@ -1,0 +1,80 @@
+/**
+ * English (en-US) copy for the home / discover page and the search page.
+ * Keys are the Simplified Chinese source strings passed to `tr()`.
+ */
+export default {
+  // ---- home: hero
+  'GitHub Harbor · 稳定抵达每一个仓库': 'GitHub Harbor · Every repository, within reach',
+  '跨过网络波动，': 'Beyond network fluctuations,',
+  '直达': 'Straight to',
+  ' GitHub 的核心内容。': ' GitHub\'s essentials.',
+  '智能选择最快可用线路，稳定浏览仓库、源码文件、Issues 与 Releases。输入仓库名、粘贴链接，或直接搜索。': 'Intelligently pick the fastest available route to reliably browse repositories, source files, issues, and releases. Enter a repository name, paste a link, or search directly.',
+  '搜索仓库，或粘贴 github.com 链接 / owner/repo…': 'Search repositories, or paste a github.com link / owner/repo…',
+  '搜索仓库或粘贴链接': 'Search repositories or paste a link',
+  '试试看': 'Try these',
+
+  // ---- home: featured picks
+  '高星精选': 'Featured picks',
+  'GitHub 上星标最多的项目，适合作为探索起点': 'The most-starred projects on GitHub — a great starting point for exploring',
+  '多语言': 'Multilingual',
+  '这个仓库的主人还没有填写简介。': 'The owner of this repository hasn\'t added a description yet.',
+  '未知语言': 'Unknown language',
+
+  // ---- home: feeds
+  '发现仓库': 'Discover repositories',
+  '近期热门': 'Trending',
+  '最近 30 天创建且增长迅速的新项目': 'Fast-growing new projects created in the last 30 days',
+  '经典高星': 'All-time favorites',
+  'GitHub 上星标最多的常青项目': 'Enduring classics with the most stars on GitHub',
+  '最近更新': 'Recently updated',
+  '最近一周活跃更新的仓库': 'Repositories actively updated in the past week',
+  '仓库榜单': 'Repository leaderboards',
+  '跳过缓存重新获取': 'Bypass the cache and fetch fresh data',
+  '暂时没有可展示的仓库': 'No repositories to show yet',
+  'GitHub 暂未返回结果，请点击刷新重试。': 'GitHub returned no results. Click Refresh to try again.',
+  '新星': 'Rising star',
+  '{time}更新': ({ time }) => `Updated ${time}`,
+
+  // ---- home: lower panels
+  '还没有访问记录。打开任意仓库后，它会出现在这里，方便下次快速返回。': 'No history yet. Open any repository and it will appear here so you can jump back to it next time.',
+  '使用小贴士': 'Tips',
+  '粘贴即达': 'Paste and go',
+  '在顶部地址栏粘贴 github.com 的仓库、Issue 或 Release 链接，回车即可直达对应视图。': 'Paste a github.com repository, issue, or release link into the top address bar and press Enter to jump straight to it.',
+  '先看文件，再看发布': 'Files first, releases next',
+  '仓库页的文件树支持按路径搜索文件；Releases 支持在应用内直接下载发布包。': 'The file tree on repository pages supports searching files by path, and release assets can be downloaded right in the app.',
+  '线路不稳时': 'When a route is unstable',
+  '到「线路与设置」一键测速，或启用「手动锁定线路」指定某一条线路。': 'Go to Routes & Settings for a one-click speed test, or enable Manual route to pin a specific route.',
+  '打开线路与设置': 'Open Routes & Settings',
+
+  // ---- search
+  '最佳匹配': 'Best match',
+  '星标最多': 'Most stars',
+  '最新创建': 'Newest',
+  '已取消收藏': 'Removed from bookmarks',
+  '已收藏 {repo}': ({ repo }) => `Bookmarked ${repo}`,
+  '在 GitHub 上找到约 {total} 个仓库{incomplete}': ({ total, incomplete }) => `Found about ${total} repositories on GitHub${incomplete}`,
+  '（结果可能不完整）': ' (results may be incomplete)',
+  '正在搜索 GitHub 仓库…': 'Searching GitHub repositories…',
+  '搜索仓库名称、描述或关键词，支持 language:rust 等限定': 'Search repository names, descriptions, or keywords; supports qualifiers like language:rust',
+  '搜索关键词': 'Search keywords',
+  '筛选': 'Filters',
+  '编程语言': 'Language',
+  '例如 Rust、TypeScript': 'e.g. Rust, TypeScript',
+  '最低星标数': 'Minimum stars',
+  '例如 1000': 'e.g. 1000',
+  '创建于之后': 'Created after',
+  '排序方式': 'Sort by',
+  '每页': 'Per page',
+  '每页条数': 'Results per page',
+  '{n} 条': ({ n }) => `${n} items`,
+  '清除筛选': 'Clear filters',
+  '在 GitHub 网页搜索': 'Search on GitHub',
+  '没有找到匹配的仓库': 'No matching repositories found',
+  '可以尝试缩短关键词、减少筛选条件，或检查拼写后重试。': 'Try shorter keywords, fewer filters, or check the spelling and try again.',
+  '清除筛选重新搜索': 'Clear filters and search again',
+  '收藏仓库': 'Bookmark repository',
+  '上一页': 'Previous page',
+  '下一页': 'Next page',
+  '第 {page} / {totalPages} 页': ({ page, totalPages }) => `Page ${page} of ${totalPages}`,
+  '搜索结果由 GitHub Search API 提供，单页上限 100 条 · 数据截至 {date}': ({ date }) => `Search results provided by the GitHub Search API, up to 100 per page · Data as of ${date}`,
+};

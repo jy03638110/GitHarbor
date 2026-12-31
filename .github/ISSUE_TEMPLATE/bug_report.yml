@@ -1,0 +1,52 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem / 反馈可复现的问题
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not paste GitHub tokens or other secrets.
+        感谢反馈！请勿粘贴 GitHub Token 等敏感信息。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 发生了什么
+      description: Describe the problem and what you expected to happen. / 描述问题现象与预期结果。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: GitHarbor version / 应用版本
+      description: Found in Settings → About. / 可在「线路与设置 → 关于」查看。
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows version / 系统版本
+      placeholder: Windows 11 23H2 x64
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics / 诊断信息
+      description: If an error card appeared, click “Copy diagnostics” and paste it here. / 若出现错误提示，点击「复制诊断」后粘贴到这里。
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / 截图
+      description: Drag screenshots here if helpful. / 如有需要可拖入截图。

@@ -1,6 +1,7 @@
 import { useMemo, useEffect, useRef } from 'react';
 import { renderMarkdown } from '../shared/markdown.js';
 import { normalizeExternalUrl } from '../shared/url.js';
+import { tr, getLanguage } from '../i18n.js';
 
 /**
  * Sanitized GitHub-flavored Markdown with safe external-link and code-copy handling.
@@ -8,13 +9,14 @@ import { normalizeExternalUrl } from '../shared/url.js';
  */
 export function Markdown({ source, resolveUrl, onOpenLink, onCopyCode, className = '' }) {
   const ref = useRef(null);
+  const lang = getLanguage();
   const html = useMemo(() => {
     try {
       return renderMarkdown(source || '', { resolveUrl });
     } catch {
       return '';
     }
-  }, [source, resolveUrl]);
+  }, [source, resolveUrl, lang]);
 
   useEffect(() => {
     const el = ref.current;
@@ -45,7 +47,7 @@ export function Markdown({ source, resolveUrl, onOpenLink, onCopyCode, className
   }, [html, onOpenLink, onCopyCode]);
 
   if (!source || !String(source).trim()) {
-    return <div className={`markdown-body ${className}`}><p className="muted">（暂无正文）</p></div>;
+    return <div className={`markdown-body ${className}`}><p className="muted">{tr('（暂无正文）')}</p></div>;
   }
   return <div ref={ref} className={`markdown-body ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 }

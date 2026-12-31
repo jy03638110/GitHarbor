@@ -10,6 +10,7 @@ import { ErrorState, EmptyState, SkeletonList, Spinner, InlineNotice } from '../
 import { formatBytes, formatDate, timeAgo, formatNumber, compactNumber } from '../shared/format.js';
 import { releaseUrl, assetUrl } from '../shared/url.js';
 import { startDownload, cancelDownload, useDownloadFor, assetKey, clearDownloadHistory } from '../downloads.js';
+import { tr } from '../i18n.js';
 
 const ASSET_GROUPS = [
   { id: 'all', label: '全部' },
@@ -32,33 +33,33 @@ function AssetRow({ asset, owner, repo, tag, settings, toast }) {
     const res = await startDownload({ owner, repo, tag, file: asset.name, size: asset.size });
     if (res && res.ok === false) {
       if (res.error) setLocalError(res.error);
-      else toast('下载未能启动，请重试', 'err');
+      else toast(tr('下载未能启动，请重试'), 'err');
     }
   };
 
   let stateNode;
   if (dl && dl.status === 'queued') {
-    stateNode = <span className="asset-state"><Spinner size={12} /> 准备中…</span>;
+    stateNode = <span className="asset-state"><Spinner size={12} /> {tr('准备中…')}</span>;
   } else if (dl && dl.status === 'downloading') {
     stateNode = (
       <>
-        <span className="asset-progress" title="下载进度"><i style={{ width: `${pct}%` }} /></span>
+        <span className="asset-progress" title={tr('下载进度')}><i style={{ width: `${pct}%` }} /></span>
         <span className="asset-state mono" style={{ minWidth: 62, justifyContent: 'flex-end' }}>{pct}%{dl.total ? '' : ''}</span>
-        <button type="button" className="icon-btn sm" title="取消下载" aria-label="取消下载" onClick={() => cancelDownload(dl.requestId)}><CircleStop size={15} /></button>
+        <button type="button" className="icon-btn sm" title={tr('取消下载')} aria-label={tr('取消下载')} onClick={() => cancelDownload(dl.requestId)}><CircleStop size={15} /></button>
       </>
     );
   } else if (dl && dl.status === 'done') {
     stateNode = (
       <>
-        <span className="chip green" style={{ height: 24, fontSize: 11.5 }}><Check size={12} /> 已下载</span>
-        <button type="button" className="icon-btn sm" title="在文件夹中显示" aria-label="在文件夹中显示" onClick={() => window.gh.downloads.showInFolder(dl.path)}><FolderOpen size={15} /></button>
-        <button type="button" className="icon-btn sm" title="打开文件" aria-label="打开文件" onClick={() => window.gh.downloads.openPath(dl.path)}><Play size={15} /></button>
+        <span className="chip green" style={{ height: 24, fontSize: 11.5 }}><Check size={12} /> {tr('已下载')}</span>
+        <button type="button" className="icon-btn sm" title={tr('在文件夹中显示')} aria-label={tr('在文件夹中显示')} onClick={() => window.gh.downloads.showInFolder(dl.path)}><FolderOpen size={15} /></button>
+        <button type="button" className="icon-btn sm" title={tr('打开文件')} aria-label={tr('打开文件')} onClick={() => window.gh.downloads.openPath(dl.path)}><Play size={15} /></button>
       </>
     );
   } else {
     stateNode = (
-      <button type="button" className="btn sm" onClick={begin} title="通过可用的加速线路下载到本机">
-        {dl && dl.status === 'error' ? <><RotateCw size={13} /> 重试</> : <><Download size={13} /> 下载</>}
+      <button type="button" className="btn sm" onClick={begin} title={tr('通过可用的加速线路下载到本机')}>
+        {dl && dl.status === 'error' ? <><RotateCw size={13} /> {tr('重试')}</> : <><Download size={13} /> {tr('下载')}</>}
       </button>
     );
   }
@@ -72,10 +73,10 @@ function AssetRow({ asset, owner, repo, tag, settings, toast }) {
         <span className="asset-name" title={asset.name}>{asset.name}</span>
         <span className="asset-size">{formatBytes(asset.size)}</span>
         {stateNode}
-        <button type="button" className="icon-btn sm" title="复制下载直链" aria-label="复制下载直链" onClick={async () => { await copyText(external); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>
+        <button type="button" className="icon-btn sm" title={tr('复制下载直链')} aria-label={tr('复制下载直链')} onClick={async () => { await copyText(external); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>
           {copied ? <Check size={14} /> : <Copy size={14} />}
         </button>
-        <button type="button" className="icon-btn sm" title="在浏览器中下载" aria-label="在浏览器中下载" onClick={() => openRawInBrowser(external)}>
+        <button type="button" className="icon-btn sm" title={tr('在浏览器中下载')} aria-label={tr('在浏览器中下载')} onClick={() => openRawInBrowser(external)}>
           <ExternalLink size={14} />
         </button>
       </div>
@@ -83,15 +84,15 @@ function AssetRow({ asset, owner, repo, tag, settings, toast }) {
         <div className="banner error" style={{ marginTop: -2, marginBottom: 6, padding: '8px 12px', fontSize: 12 }}>
           <CircleAlert size={14} />
           <div style={{ flex: 1 }}>
-            <strong>{errInfo.title || '下载失败'}</strong>：{errInfo.message}
+            <strong>{errInfo.title || tr('下载失败')}</strong>{tr('：')}{errInfo.message}
             {errInfo.hint ? <div style={{ opacity: 0.85, marginTop: 1 }}>{errInfo.hint}</div> : null}
           </div>
-          <button type="button" className="btn ghost sm" onClick={() => openRawInBrowser(external)}>浏览器下载</button>
+          <button type="button" className="btn ghost sm" onClick={() => openRawInBrowser(external)}>{tr('浏览器下载')}</button>
         </div>
       )}
       {localError && !(dl && dl.status === 'error') && (
         <div className="banner error" style={{ marginTop: -2, marginBottom: 6, padding: '8px 12px', fontSize: 12 }}>
-          <CircleAlert size={14} /><div>{localError.title}：{localError.message}</div>
+          <CircleAlert size={14} /><div>{localError.title}{tr('：')}{localError.message}</div>
         </div>
       )}
     </>
@@ -156,7 +157,7 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
           }
         } catch (e) {
           if (!isAbort(e) && e.info && e.info.code === 'NOT_FOUND') {
-            toastRef.current(`未找到标签为 ${focusTag} 的版本发布`, 'warn');
+            toastRef.current(tr('未找到标签为 {tag} 的版本发布', { tag: focusTag }), 'warn');
           }
         }
       }
@@ -192,7 +193,7 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
           setReleases((prev) => [one.data, ...(prev || []).filter((r) => r.tag_name !== one.data.tag_name)]);
         }
       }).catch((e) => {
-        if (e && e.info && e.info.code === 'NOT_FOUND') toastRef.current(`未找到标签为 ${focusTag} 的版本发布`, 'warn');
+        if (e && e.info && e.info.code === 'NOT_FOUND') toastRef.current(tr('未找到标签为 {tag} 的版本发布', { tag: focusTag }), 'warn');
       });
       onFocusHandled?.();
     }
@@ -224,7 +225,7 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
       setHasMore(list.length >= 15);
       setPageLoaded(nextPage);
     } catch (e) {
-      if (!isAbort(e)) toast('加载更多版本失败：' + (e.info ? e.info.title : '网络异常'), 'err');
+      if (!isAbort(e)) toast(tr('加载更多版本失败：{detail}', { detail: e.info ? e.info.title : tr('网络异常') }), 'err');
     } finally {
       setLoadingMore(false);
     }
@@ -265,7 +266,7 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
         error={error}
         onRetry={() => loadFirst({ fresh: true })}
         onOpenSettings={() => navigate({ view: 'settings' })}
-        extraActions={<button type="button" className="btn sm" onClick={() => openGithubInBrowser(releaseUrl(owner, repo), settings)}><ExternalLink size={13} /> 在 GitHub 查看发布页</button>}
+        extraActions={<button type="button" className="btn sm" onClick={() => openGithubInBrowser(releaseUrl(owner, repo), settings)}><ExternalLink size={13} /> {tr('在 GitHub 查看发布页')}</button>}
       />
     );
   }
@@ -274,12 +275,12 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
       <div className="card">
         <EmptyState
           icon={Package}
-          title="这个仓库还没有发布版本"
-          description="维护者尚未创建 Release。你可以查看 README 或浏览源码了解项目进展。"
+          title={tr('这个仓库还没有发布版本')}
+          description={tr('维护者尚未创建 Release。你可以查看 README 或浏览源码了解项目进展。')}
           action={(
             <div className="row gap-8" style={{ marginTop: 10 }}>
-              <button type="button" className="btn sm" onClick={() => navigate({ view: 'repo', owner, repo, tab: 'files' })}>浏览源码文件</button>
-              <button type="button" className="btn sm" onClick={() => openGithubInBrowser(`${releaseUrl(owner, repo)}`, settings)}><ExternalLink size={13} /> 在 GitHub 查看</button>
+              <button type="button" className="btn sm" onClick={() => navigate({ view: 'repo', owner, repo, tab: 'files' })}>{tr('浏览源码文件')}</button>
+              <button type="button" className="btn sm" onClick={() => openGithubInBrowser(`${releaseUrl(owner, repo)}`, settings)}><ExternalLink size={13} /> {tr('在 GitHub 查看')}</button>
             </div>
           )}
         />
@@ -301,12 +302,12 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
     <div>
       {highlightTag && (
         <InlineNotice kind="info" icon={Tag} style={{ marginBottom: 12 }} action={<button type="button" className="btn ghost sm" onClick={() => setHighlightTag(null)}><X size={13} /></button>}>
-          已定位到版本 <strong>{highlightTag}</strong>。
+          {tr('已定位到版本')} <strong>{highlightTag}</strong>{tr('。')}
         </InlineNotice>
       )}
       <div className="release-layout">
         <div>
-          <div className="card release-list" role="listbox" aria-label="版本列表">
+          <div className="card release-list" role="listbox" aria-label={tr('版本列表')}>
             {releases.map((rel) => {
               const isSel = selected && selected.id === rel.id;
               return (
@@ -314,9 +315,9 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
                   <span className="tag">
                     <Tag size={13} color="var(--amber-deep)" />
                     <span className="truncate" style={{ maxWidth: 190 }}>{rel.tag_name}</span>
-                    {rel.draft ? <span className="release-pill pre">草稿</span> : rel.prerelease ? <span className="release-pill pre">预发布</span> : <span className="release-pill">正式版</span>}
+                    {rel.draft ? <span className="release-pill pre">{tr('草稿')}</span> : rel.prerelease ? <span className="release-pill pre">{tr('预发布')}</span> : <span className="release-pill">{tr('正式版')}</span>}
                   </span>
-                  <span className="name">{rel.name && rel.name !== rel.tag_name ? rel.name : '未命名发布'}</span>
+                  <span className="name">{rel.name && rel.name !== rel.tag_name ? rel.name : tr('未命名发布')}</span>
                   <span className="when"><Calendar size={11} /> {formatDate(rel.published_at || rel.created_at)} {rel.published_at ? `· ${timeAgo(rel.published_at)}` : ''}</span>
                 </button>
               );
@@ -324,13 +325,13 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
             {hasMore && (
               <div style={{ padding: 12, textAlign: 'center' }}>
                 <button type="button" className="btn sm" onClick={loadMore} disabled={loadingMore}>
-                  {loadingMore ? <><Spinner size={13} /> 正在加载…</> : <><ChevronDown size={14} /> 加载更多版本</>}
+                  {loadingMore ? <><Spinner size={13} /> {tr('正在加载…')}</> : <><ChevronDown size={14} /> {tr('加载更多版本')}</>}
                 </button>
               </div>
             )}
           </div>
           <button type="button" className="btn ghost sm block" style={{ marginTop: 8 }} onClick={() => loadFirst({ fresh: true })} disabled={loading}>
-            <RefreshCw size={13} className={loading ? 'spin' : ''} /> 刷新版本列表
+            <RefreshCw size={13} className={loading ? 'spin' : ''} /> {tr('刷新版本列表')}
           </button>
         </div>
 
@@ -338,12 +339,12 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
           <div className="card release-detail">
             <div className="release-detail-head">
               <div className="top">
-                <span className="chip amber"><Rocket size={13} /> {selected.prerelease ? '预发布版本' : '正式版本'}</span>
-                {selected.tag_name === releases[0].tag_name && <span className="chip green"><Check size={12} /> 最新版本</span>}
-                {selected.draft && <span className="chip">草稿</span>}
+                <span className="chip amber"><Rocket size={13} /> {selected.prerelease ? tr('预发布版本') : tr('正式版本')}</span>
+                {selected.tag_name === releases[0].tag_name && <span className="chip green"><Check size={12} /> {tr('最新版本')}</span>}
+                {selected.draft && <span className="chip">{tr('草稿')}</span>}
                 <span className="spacer" />
-                <button type="button" className="btn ghost sm" onClick={async () => { await copyText(releaseUrl(owner, repo, selected.tag_name)); toast('已复制版本链接', 'ok'); }}><Copy size={13} /> 复制链接</button>
-                <button type="button" className="btn sm" onClick={() => openGithubInBrowser(releaseUrl(owner, repo, selected.tag_name), settings)}><ExternalLink size={13} /> 在 GitHub 打开</button>
+                <button type="button" className="btn ghost sm" onClick={async () => { await copyText(releaseUrl(owner, repo, selected.tag_name)); toast(tr('已复制版本链接'), 'ok'); }}><Copy size={13} /> {tr('复制链接')}</button>
+                <button type="button" className="btn sm" onClick={() => openGithubInBrowser(releaseUrl(owner, repo, selected.tag_name), settings)}><ExternalLink size={13} /> {tr('在 GitHub 打开')}</button>
               </div>
               <h2>{selected.name || selected.tag_name}</h2>
               <div className="meta">
@@ -351,7 +352,7 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
                 {selected.author && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <Avatar id={selected.author.id} login={selected.author.login} size="xs" />
-                    <span>由 <strong style={{ color: 'var(--ink-2)' }}>{selected.author.login}</strong> 发布</span>
+                    <span>{tr('由')} <strong style={{ color: 'var(--ink-2)' }}>{selected.author.login}</strong>{tr(' 发布')}</span>
                   </span>
                 )}
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Calendar size={13} /> {formatDate(selected.published_at || selected.created_at, true)}</span>
@@ -363,41 +364,41 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
                 source={selected.body || ''}
                 resolveUrl={(href) => (/^https?:\/\//i.test(href) ? href : (href.startsWith('#') ? releaseUrl(owner, repo, selected.tag_name) + href : null))}
                 onOpenLink={(url) => openGithubInBrowser(url, settings)}
-                onCopyCode={async (code) => { await copyText(code); toast('已复制代码块', 'ok'); }}
+                onCopyCode={async (code) => { await copyText(code); toast(tr('已复制代码块'), 'ok'); }}
               />
             </div>
             <div className="assets-box">
               <div className="assets-head">
                 <Archive size={15} color="var(--amber-deep)" />
-                <span>发布资源</span>
-                <span className="n">{assets.length} 个文件</span>
+                <span>{tr('发布资源')}</span>
+                <span className="n">{tr('{n} 个文件', { n: assets.length })}</span>
                 <span className="spacer" />
                 <button type="button" className="btn sm" onClick={async () => {
                   // Start downloads sequentially for Windows assets, or the first asset if none match.
                   const win = assets.filter((a) => ASSET_GROUPS[1].test(a.name));
                   const targets = (win.length ? win : assets.slice(0, 1)).slice(0, 3);
                   for (const a of targets) await startDownload({ owner, repo, tag: selected.tag_name, file: a.name, size: a.size });
-                  toast(`已加入下载队列（${targets.length} 个）`, 'ok');
+                  toast(tr('已加入下载队列（{n} 个）', { n: targets.length }), 'ok');
                 }} disabled={assets.length === 0}>
-                  <Download size={13} /> 下载推荐文件
+                  <Download size={13} /> {tr('下载推荐文件')}
                 </button>
               </div>
               {assets.length === 0 ? (
-                <div className="small muted" style={{ padding: '8px 2px' }}>此版本没有附带可下载的二进制文件，源码可在 GitHub 页面获取。</div>
+                <div className="small muted" style={{ padding: '8px 2px' }}>{tr('此版本没有附带可下载的二进制文件，源码可在 GitHub 页面获取。')}</div>
               ) : (
                 <>
                   <div className="row gap-8 wrap" style={{ marginBottom: 10 }}>
-                    <div className="seg" role="tablist" aria-label="资源类型筛选">
+                    <div className="seg" role="tablist" aria-label={tr('资源类型筛选')}>
                       {ASSET_GROUPS.map((g) => (
                         <button key={g.id} type="button" className={assetFilter === g.id ? 'active' : ''} onClick={() => { setAssetFilter(g.id); setShowAllAssets(false); }}>
-                          {g.label}{g.id === 'all' ? ` ${assets.length}` : ''}
+                          {tr(g.label)}{g.id === 'all' ? ` ${assets.length}` : ''}
                         </button>
                       ))}
                     </div>
-                    <input className="input" style={{ height: 32, width: 190, fontSize: 12.5 }} value={assetQuery} onChange={(e) => { setAssetQuery(e.target.value); setShowAllAssets(false); }} placeholder="筛选文件名…" aria-label="筛选资源文件名" />
+                    <input className="input" style={{ height: 32, width: 190, fontSize: 12.5 }} value={assetQuery} onChange={(e) => { setAssetQuery(e.target.value); setShowAllAssets(false); }} placeholder={tr('筛选文件名…')} aria-label={tr('筛选资源文件名')} />
                   </div>
                   {filteredAssets.length === 0 ? (
-                    <div className="small muted" style={{ padding: '10px 2px' }}>没有符合筛选条件的资源，试试其他类别或清空关键词。</div>
+                    <div className="small muted" style={{ padding: '10px 2px' }}>{tr('没有符合筛选条件的资源，试试其他类别或清空关键词。')}</div>
                   ) : (
                     <div className="asset-list">
                       {shownAssets.map((a) => (
@@ -408,12 +409,12 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
                   {filteredAssets.length > 8 && (
                     <div style={{ textAlign: 'center', marginTop: 8 }}>
                       <button type="button" className="btn ghost sm" onClick={() => setShowAllAssets((v) => !v)}>
-                        {showAllAssets ? <><ChevronUp size={14} /> 收起，仅显示前 8 个</> : <><ChevronDown size={14} /> 显示全部 {filteredAssets.length} 个文件</>}
+                        {showAllAssets ? <><ChevronUp size={14} /> {tr('收起，仅显示前 8 个')}</> : <><ChevronDown size={14} /> {tr('显示全部 {n} 个文件', { n: filteredAssets.length })}</>}
                       </button>
                     </div>
                   )}
                   <div className="asset-note">
-                    下载会保存到「下载/GitHarbor」目录，自动按当前可用线路传输，失败时自动切换其他线路。大型文件建议使用支持断点续传的下载工具。
+                    {tr('下载会保存到「下载/GitHarbor」目录，自动按当前可用线路传输，失败时自动切换其他线路。大型文件建议使用支持断点续传的下载工具。')}
                   </div>
                 </>
               )}
@@ -424,11 +425,11 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
             <div className="card" style={{ marginTop: 14 }}>
               <div className="card-head">
                 <History size={15} color="var(--amber-deep)" />
-                <h3>本仓库的下载记录</h3>
+                <h3>{tr('本仓库的下载记录')}</h3>
                 <span className="count">{repoHistory.length}</span>
                 <span className="spacer" />
-                <button type="button" className="btn ghost sm" onClick={() => navigate({ view: 'downloads' })}><Download size={13} /> 管理全部下载</button>
-                <button type="button" className="btn ghost sm" onClick={async () => { const r = await clearDownloadHistory(); setHistory((r && r.items) || []); if (r && r.ok) toast('已清空下载记录', 'ok'); }}><Trash2 size={13} /> 清空记录</button>
+                <button type="button" className="btn ghost sm" onClick={() => navigate({ view: 'downloads' })}><Download size={13} /> {tr('管理全部下载')}</button>
+                <button type="button" className="btn ghost sm" onClick={async () => { const r = await clearDownloadHistory(); setHistory((r && r.items) || []); if (r && r.ok) toast(tr('已清空下载记录'), 'ok'); }}><Trash2 size={13} /> {tr('清空记录')}</button>
               </div>
               <div className="mini-list">
                 {repoHistory.slice(0, 5).map((h) => (
@@ -438,8 +439,8 @@ export function ReleasesTab({ owner, repo, settings, navigate, toast, savedState
                       <div className="truncate" style={{ fontWeight: 650, fontSize: 13 }} title={h.file}>{h.file}</div>
                       <div className="tiny muted">{h.tag} · {formatBytes(h.size)} · {timeAgo(h.ts)} · {h.path}</div>
                     </div>
-                    <button type="button" className="btn ghost sm" onClick={() => window.gh.downloads.showInFolder(h.path)}><FolderOpen size={13} /> 文件夹</button>
-                    <button type="button" className="btn sm" onClick={() => window.gh.downloads.openPath(h.path)}><Play size={13} /> 打开</button>
+                    <button type="button" className="btn ghost sm" onClick={() => window.gh.downloads.showInFolder(h.path)}><FolderOpen size={13} /> {tr('文件夹')}</button>
+                    <button type="button" className="btn sm" onClick={() => window.gh.downloads.openPath(h.path)}><Play size={13} /> {tr('打开')}</button>
                   </div>
                 ))}
               </div>

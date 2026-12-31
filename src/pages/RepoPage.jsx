@@ -14,6 +14,7 @@ import { FilesTab } from './FilesTab.jsx';
 import { IssuesTab } from './IssuesTab.jsx';
 import { ReleasesTab } from './ReleasesTab.jsx';
 import { resolveReadmeUrl, buildRepoPrefetchTasks } from '../repoUtils.js';
+import { tr } from '../i18n.js';
 
 const TABS = [
   { id: 'repo', label: '概览', icon: CircleHelp },
@@ -322,7 +323,7 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
     return (
       <div className="page">
         <div className="breadcrumb" style={{ marginBottom: 12 }}>
-          <button type="button" onClick={() => navigate({ view: 'home' })}>发现</button>
+          <button type="button" onClick={() => navigate({ view: 'home' })}>{tr('发现')}</button>
           <ChevronRight size={12} className="sep" />
           <span className="cur">{owner} / {repo}</span>
         </div>
@@ -331,9 +332,9 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
           onRetry={() => setRetryTick((n) => n + 1)}
           onOpenSettings={() => navigate({ view: 'settings' })}
           onBack={() => navigate({ view: 'home' })}
-          backLabel="返回发现"
+          backLabel={tr('返回发现')}
           extraActions={(
-            <button type="button" className="btn sm" onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings, { forceOfficial: false })}><ExternalLink size={13} /> 在浏览器打开仓库页</button>
+            <button type="button" className="btn sm" onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings, { forceOfficial: false })}><ExternalLink size={13} /> {tr('在浏览器打开仓库页')}</button>
           )}
         />
       </div>
@@ -351,7 +352,7 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
         ? settings.bookmarks.filter((b) => !(b.owner === owner && b.repo === repo))
         : [{ owner, repo, addedAt: Date.now() }, ...(settings.bookmarks || [])].slice(0, 60);
       await window.gh.settings.update({ bookmarks: next });
-      toast(isBookmarked ? '已取消收藏' : '已收藏该仓库', 'ok');
+      toast(tr(isBookmarked ? '已取消收藏' : '已收藏该仓库'), 'ok');
     } finally {
       setBookmarkBusy(false);
     }
@@ -404,13 +405,13 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
   return (
     <div className="page">
       <div className="breadcrumb" style={{ marginBottom: 12 }}>
-        <button type="button" onClick={() => navigate({ view: 'home' })}>发现</button>
+        <button type="button" onClick={() => navigate({ view: 'home' })}>{tr('发现')}</button>
         <ChevronRight size={12} className="sep" />
         <button type="button" onClick={() => navigate({ view: 'search', q: owner })}>{owner}</button>
         <ChevronRight size={12} className="sep" />
         <span className="cur">{repo}</span>
         <span className="spacer" />
-        {prefetching && <span className="tiny faint" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Spinner size={11} /> 正在后台预载文件树与 Issues…</span>}
+        {prefetching && <span className="tiny faint" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Spinner size={11} /> {tr('正在后台预载文件树与 Issues…')}</span>}
       </div>
 
       <section className="repo-header">
@@ -420,14 +421,14 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
             <div className="repo-title">
               <span className="owner">{data.owner ? data.owner.login : owner} /</span>
               <span>{data.name || repo}</span>
-              {data.private && <span className="chip" style={{ height: 22 }}>私有</span>}
+              {data.private && <span className="chip" style={{ height: 22 }}>{tr('私有')}</span>}
               {data.fork && <span className="chip" style={{ height: 22 }}>Fork</span>}
-              {data.archived && <span className="chip red" style={{ height: 22 }}>已归档</span>}
+              {data.archived && <span className="chip red" style={{ height: 22 }}>{tr('已归档')}</span>}
             </div>
             {data.description && <div className="repo-desc">{data.description}</div>}
             <div className="row gap-12 wrap" style={{ marginTop: 11, fontSize: 12.5, color: 'var(--muted)' }}>
               {data.owner && (
-                <button type="button" className="btn ghost sm" style={{ height: 24, padding: '0 6px', marginLeft: -6, fontWeight: 600 }} onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings)} title="查看所有者主页">
+                <button type="button" className="btn ghost sm" style={{ height: 24, padding: '0 6px', marginLeft: -6, fontWeight: 600 }} onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings)} title={tr('查看所有者主页')}>
                   <Users size={13} /> {data.owner.login}
                 </button>
               )}
@@ -436,55 +437,55 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
                   <ExternalLink size={13} /> {String(data.homepage).replace(/^https?:\/\//, '').replace(/\/$/, '')}
                 </button>
               )}
-              {data.created_at && <span>创建于 {formatDate(data.created_at)}</span>}
+              {data.created_at && <span>{tr('创建于 {date}', { date: formatDate(data.created_at) })}</span>}
             </div>
             {Array.isArray(data.topics) && data.topics.length > 0 && (
               <div className="repo-topics">
                 {data.topics.slice(0, 10).map((t) => (
-                  <button key={t} type="button" className="topic-tag" style={{ border: 0, cursor: 'pointer' }} onClick={() => navigate({ view: 'search', q: `topic:${t}` })} title={`搜索主题 ${t}`}># {t}</button>
+                  <button key={t} type="button" className="topic-tag" style={{ border: 0, cursor: 'pointer' }} onClick={() => navigate({ view: 'search', q: `topic:${t}` })} title={tr('搜索主题 {topic}', { topic: t })}># {t}</button>
                 ))}
               </div>
             )}
           </div>
           <div className="repo-actions">
             <button type="button" className={`btn ${isBookmarked ? 'amber' : ''}`} onClick={toggleBookmark} disabled={bookmarkBusy}>
-              {isBookmarked ? <BookmarkCheck size={15} /> : <Bookmark size={15} />} {isBookmarked ? '已收藏' : '收藏'}
+              {isBookmarked ? <BookmarkCheck size={15} /> : <Bookmark size={15} />} {tr(isBookmarked ? '已收藏' : '收藏')}
             </button>
             <button type="button" className="btn" onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings)}>
-              <ExternalLink size={15} /> 在 GitHub 打开
+              <ExternalLink size={15} /> {tr('在 GitHub 打开')}
             </button>
           </div>
         </div>
         <div className="stat-strip">
           <div className="stat-cell">
-            <span className="k"><Star size={12} /> 星标</span>
+            <span className="k"><Star size={12} /> {tr('星标')}</span>
             <span className="v"><Star size={15} color="var(--amber-deep)" /> {formatNumber(data.stargazers_count)}</span>
-            <span className="sub">GitHub 用户收藏</span>
+            <span className="sub">{tr('GitHub 用户收藏')}</span>
           </div>
           <div className="stat-cell">
-            <span className="k"><Eye size={12} /> 关注</span>
+            <span className="k"><Eye size={12} /> {tr('关注')}</span>
             <span className="v"><Eye size={15} color="var(--muted)" /> {formatNumber(data.subscribers_count || 0)}</span>
-            <span className="sub">Watch 该仓库</span>
+            <span className="sub">{tr('Watch 该仓库')}</span>
           </div>
           <div className="stat-cell">
-            <span className="k"><GitFork size={12} /> 分叉</span>
+            <span className="k"><GitFork size={12} /> {tr('分叉')}</span>
             <span className="v"><GitFork size={15} color="var(--muted)" /> {formatNumber(data.forks_count)}</span>
-            <span className="sub">Fork 数量</span>
+            <span className="sub">{tr('Fork 数量')}</span>
           </div>
           <div className="stat-cell">
-            <span className="k"><CircleDot size={12} /> 开放问题</span>
+            <span className="k"><CircleDot size={12} /> {tr('开放问题')}</span>
             <span className="v"><CircleDot size={15} color="var(--green)" /> {formatNumber(data.open_issues_count)}</span>
-            <span className="sub">包含 Pull Requests</span>
+            <span className="sub">{tr('包含 Pull Requests')}</span>
           </div>
           <div className="stat-cell">
-            <span className="k"><GitBranch size={12} /> 默认分支</span>
+            <span className="k"><GitBranch size={12} /> {tr('默认分支')}</span>
             <span className="v small mono">{defaultBranch}</span>
-            <span className="sub">{data.license ? `许可证 ${licenseName(data.license)}` : '未声明许可证'}</span>
+            <span className="sub">{data.license ? tr('许可证 {name}', { name: licenseName(data.license) }) : tr('未声明许可证')}</span>
           </div>
         </div>
       </section>
 
-      <div className="repo-tabs" role="tablist" aria-label="仓库内容">
+      <div className="repo-tabs" role="tablist" aria-label={tr('仓库内容')}>
         {TABS.map((t) => {
           const Icon = t.icon;
           let badge = null;
@@ -492,7 +493,7 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
           if (t.id === 'releases' && latestRelease) badge = latestRelease.tag_name.slice(0, 12);
           return (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`repo-tab ${tab === t.id ? 'active' : ''}`} onClick={() => { setTab(t.id); if (scrollRef.current) scrollRef.current.scrollTop = 0; }}>
-              <Icon size={15} /> {t.label}
+              <Icon size={15} /> {tr(t.label)}
               {badge != null && <span className="tab-n">{badge}</span>}
             </button>
           );
@@ -506,7 +507,7 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
               <button type="button" className="release-banner" onClick={() => { setReleasesFocusTag(latestRelease.tag_name); setTab('releases'); }}>
                 <span className="icon-wrap"><Rocket size={19} /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="tag" style={{ display: 'block' }}>最新发布 · {latestRelease.tag_name} {latestRelease.prerelease ? '（预发布）' : ''}</span>
+                  <span className="tag" style={{ display: 'block' }}>{tr('最新发布 · {tag}', { tag: latestRelease.tag_name })} {latestRelease.prerelease ? tr('（预发布）') : ''}</span>
                   <span className="name" style={{ display: 'block' }}>{latestRelease.name || latestRelease.tag_name}</span>
                 </span>
                 <span className="when">{latestRelease.published_at ? timeAgo(latestRelease.published_at) : ''}</span>
@@ -518,11 +519,11 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
               <div className="readme-head">
                 <BookOpen size={15} className="readme-ic" />
                 <span>{readme && readme.path ? readme.path : 'README'}</span>
-                {readme && readme.source === 'raw' && <span className="chip" style={{ height: 21, fontSize: 11 }}>原始文件回退</span>}
+                {readme && readme.source === 'raw' && <span className="chip" style={{ height: 21, fontSize: 11 }}>{tr('原始文件回退')}</span>}
                 <span className="spacer" />
                 {readme && readme.path && (
                   <button type="button" className="btn ghost sm" onClick={() => openDeepFile({ tab: 'files', ref: defaultBranch, openFile: readme.path })}>
-                    <FolderTree size={13} /> 在文件标签中查看
+                    <FolderTree size={13} /> {tr('在文件标签中查看')}
                   </button>
                 )}
               </div>
@@ -542,15 +543,15 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
                     error={readmeError}
                     onRetry={() => setReadmeReload((n) => n + 1)}
                     onOpenSettings={() => navigate({ view: 'settings' })}
-                    extraActions={<button type="button" className="btn sm" onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings)}><ExternalLink size={13} /> 在浏览器查看 README</button>}
+                    extraActions={<button type="button" className="btn sm" onClick={() => openGithubInBrowser(repoUrl(owner, repo), settings)}><ExternalLink size={13} /> {tr('在浏览器查看 README')}</button>}
                   />
                 )}
                 {readme && readme.status === 'none' && (
                   <EmptyState
                     icon={BookOpen}
-                    title="这个仓库没有 README"
-                    description="维护者没有在根目录放置说明文档。你可以切换到「文件」标签浏览源码，或查看下方仓库信息。"
-                    action={<button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => setTab('files')}><FolderTree size={13} /> 浏览源码文件</button>}
+                    title={tr('这个仓库没有 README')}
+                    description={tr('维护者没有在根目录放置说明文档。你可以切换到「文件」标签浏览源码，或查看下方仓库信息。')}
+                    action={<button type="button" className="btn sm" style={{ marginTop: 8 }} onClick={() => setTab('files')}><FolderTree size={13} /> {tr('浏览源码文件')}</button>}
                   />
                 )}
                 {readme && readme.text && (
@@ -558,7 +559,7 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
                     source={readme.text}
                     resolveUrl={resolveReadme}
                     onOpenLink={onMarkdownLink}
-                    onCopyCode={async (code) => { await copyText(code); toast('已复制代码块', 'ok'); }}
+                    onCopyCode={async (code) => { await copyText(code); toast(tr('已复制代码块'), 'ok'); }}
                   />
                 )}
               </div>
@@ -567,8 +568,8 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
 
           <aside className="repo-aside">
             <div className="side-card">
-              <h4>关于</h4>
-              <div className="about-text">{data.description || '这个仓库还没有填写简介。'}</div>
+              <h4>{tr('关于')}</h4>
+              <div className="about-text">{data.description || tr('这个仓库还没有填写简介。')}</div>
               {langEntries.length > 0 && (
                 <>
                   <div className="lang-bar">
@@ -589,20 +590,20 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
               )}
               <div style={{ marginTop: 12 }}>
                 {data.license && (
-                  <div className="info-row"><Scale size={14} /><span className="k">许可证</span><span className="v">{licenseName(data.license)}</span></div>
+                  <div className="info-row"><Scale size={14} /><span className="k">{tr('许可证')}</span><span className="v">{licenseName(data.license)}</span></div>
                 )}
-                {data.homepage && <div className="info-row"><ExternalLink size={14} /><span className="k">主页</span><span className="v">{String(data.homepage).replace(/^https?:\/\//, '')}</span></div>}
-                <div className="info-row"><Star size={14} /><span className="k">星标</span><span className="v">{formatNumber(data.stargazers_count)}</span></div>
-                <div className="info-row"><GitFork size={14} /><span className="k">分叉</span><span className="v">{formatNumber(data.forks_count)}</span></div>
-                <div className="info-row"><GitBranch size={14} /><span className="k">分支</span><span className="v mono">{defaultBranch}</span></div>
-                <div className="info-row"><Clock size={14} /><span className="k">更新</span><span className="v">{data.pushed_at ? `${timeAgo(data.pushed_at)}（${formatDate(data.pushed_at)}）` : '—'}</span></div>
-                <div className="info-row"><Clock size={14} /><span className="k">创建</span><span className="v">{formatDate(data.created_at)}</span></div>
-                <div className="info-row"><Info size={14} /><span className="k">大小</span><span className="v">{compactNumber(data.size)} KB</span></div>
+                {data.homepage && <div className="info-row"><ExternalLink size={14} /><span className="k">{tr('主页')}</span><span className="v">{String(data.homepage).replace(/^https?:\/\//, '')}</span></div>}
+                <div className="info-row"><Star size={14} /><span className="k">{tr('星标')}</span><span className="v">{formatNumber(data.stargazers_count)}</span></div>
+                <div className="info-row"><GitFork size={14} /><span className="k">{tr('分叉')}</span><span className="v">{formatNumber(data.forks_count)}</span></div>
+                <div className="info-row"><GitBranch size={14} /><span className="k">{tr('分支')}</span><span className="v mono">{defaultBranch}</span></div>
+                <div className="info-row"><Clock size={14} /><span className="k">{tr('更新')}</span><span className="v">{data.pushed_at ? tr('{ago}（{date}）', { ago: timeAgo(data.pushed_at), date: formatDate(data.pushed_at) }) : '—'}</span></div>
+                <div className="info-row"><Clock size={14} /><span className="k">{tr('创建')}</span><span className="v">{formatDate(data.created_at)}</span></div>
+                <div className="info-row"><Info size={14} /><span className="k">{tr('大小')}</span><span className="v">{compactNumber(data.size)} KB</span></div>
               </div>
             </div>
 
             <div className="side-card">
-              <h4>克隆与链接</h4>
+              <h4>{tr('克隆与链接')}</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                 {[
                   ['HTTPS', data.clone_url || `${repoUrl(owner, repo)}.git`],
@@ -611,18 +612,18 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
                   <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 9, padding: '7px 8px 7px 11px' }}>
                     <span className="tiny strong" style={{ width: 44, color: 'var(--muted)' }}>{label}</span>
                     <span className="mono truncate" style={{ flex: 1, fontSize: 11, color: 'var(--ink-2)' }} title={value}>{value}</span>
-                    <button type="button" className="icon-btn sm" title={`复制 ${label} 地址`} aria-label={`复制 ${label} 地址`} onClick={async () => { await copyText(value); toast(`已复制 ${label} 地址`, 'ok'); }}><Copy size={13} /></button>
+                    <button type="button" className="icon-btn sm" title={tr('复制 {label} 地址', { label })} aria-label={tr('复制 {label} 地址', { label })} onClick={async () => { await copyText(value); toast(tr('已复制 {label} 地址', { label }), 'ok'); }}><Copy size={13} /></button>
                   </div>
                 ))}
-                <button type="button" className="btn sm" style={{ marginTop: 3 }} onClick={async () => { await copyText(repoUrl(owner, repo)); setCopiedUrl(true); setTimeout(() => setCopiedUrl(false), 1500); toast('已复制仓库链接', 'ok'); }}>
-                  {copiedUrl ? <Check size={13} /> : <Copy size={13} />} 复制仓库链接
+                <button type="button" className="btn sm" style={{ marginTop: 3 }} onClick={async () => { await copyText(repoUrl(owner, repo)); setCopiedUrl(true); setTimeout(() => setCopiedUrl(false), 1500); toast(tr('已复制仓库链接'), 'ok'); }}>
+                  {copiedUrl ? <Check size={13} /> : <Copy size={13} />} {tr('复制仓库链接')}
                 </button>
               </div>
             </div>
 
             {rootContents && rootContents.length > 0 && (
               <div className="side-card">
-                <h4>根目录速览</h4>
+                <h4>{tr('根目录速览')}</h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {rootContents.slice(0, 7).map((item) => (
                     <button key={item.sha || item.name} type="button" className="tree-row" style={{ padding: '5px 7px' }} onClick={() => openDeepFile(item.type === 'dir' ? { tab: 'files', ref: defaultBranch, path: item.path } : { tab: 'files', ref: defaultBranch, openFile: item.path })}>
@@ -633,7 +634,7 @@ export function RepoPage({ owner, repo, settings, navigate, toast, pageState, re
                   ))}
                 </div>
                 {rootContents.length > 7 && (
-                  <button type="button" className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => setTab('files')}>查看全部 {rootContents.length} 项 <ArrowUpRight size={13} /></button>
+                  <button type="button" className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => setTab('files')}>{tr('查看全部 {n} 项', { n: rootContents.length })} <ArrowUpRight size={13} /></button>
                 )}
               </div>
             )}

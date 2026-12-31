@@ -1,4 +1,5 @@
 /** Pure formatting helpers shared across the renderer. */
+import { tr } from '../i18n.js';
 
 export function compactNumber(n) {
   const num = Number(n) || 0;
@@ -28,12 +29,12 @@ export function timeAgo(input, now = Date.now()) {
   const min = 60 * 1000;
   const hour = 60 * min;
   const day = 24 * hour;
-  if (diff < 45 * 1000) return '刚刚';
-  if (diff < hour) return `${Math.max(1, Math.round(diff / min))} 分钟前`;
-  if (diff < day) return `${Math.round(diff / hour)} 小时前`;
-  if (diff < 30 * day) return `${Math.round(diff / day)} 天前`;
-  if (diff < 365 * day) return `${Math.round(diff / (30 * day))} 个月前`;
-  return `${Math.round(diff / (365 * day))} 年前`;
+  if (diff < 45 * 1000) return tr('刚刚');
+  if (diff < hour) return tr('{n} 分钟前', { n: Math.max(1, Math.round(diff / min)) });
+  if (diff < day) return tr('{n} 小时前', { n: Math.round(diff / hour) });
+  if (diff < 30 * day) return tr('{n} 天前', { n: Math.round(diff / day) });
+  if (diff < 365 * day) return tr('{n} 个月前', { n: Math.round(diff / (30 * day)) });
+  return tr('{n} 年前', { n: Math.round(diff / (365 * day)) });
 }
 
 export function formatDate(input, withTime = false) {
@@ -52,14 +53,14 @@ export function formatDate(input, withTime = false) {
 export function formatResetTime(ts, now = Date.now()) {
   if (!ts) return '';
   const diff = ts - now;
-  if (diff <= 2000) return '即将重置';
+  if (diff <= 2000) return tr('即将重置');
   const mins = Math.ceil(diff / 60000);
   const d = new Date(ts);
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  if (mins < 60) return `${mins} 分钟后（${hm}）`;
+  if (mins < 60) return tr('约 {n} 分钟后重置（{time}）', { n: mins, time: hm });
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return `${h} 小时 ${m} 分钟后（${hm}）`;
+  return tr('约 {h} 小时 {m} 分钟后重置（{time}）', { h, m, time: hm });
 }
 
 /**
@@ -71,13 +72,13 @@ export function formatResetTime(ts, now = Date.now()) {
 export function formatResetShort(ts, now = Date.now()) {
   if (!ts) return '';
   const diff = ts - now;
-  if (diff <= 2000) return '即将重置';
+  if (diff <= 2000) return tr('即将重置');
   const mins = Math.max(1, Math.round(diff / 60000));
-  if (mins <= 1) return '约 1 分钟后重置';
-  if (mins < 60) return `约 ${mins} 分钟后重置`;
+  if (mins <= 1) return tr('约 1 分钟后重置');
+  if (mins < 60) return tr('约 {n} 分钟后重置', { n: mins });
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return m >= 10 ? `约 ${h} 小时 ${m} 分钟后重置` : `约 ${h} 小时后重置`;
+  return m >= 10 ? tr('约 {h} 小时 {m} 分钟后重置', { h, m }) : tr('约 {h} 小时后重置', { h });
 }
 
 export function splitRepo(fullName) {

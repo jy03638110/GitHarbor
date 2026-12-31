@@ -44,15 +44,33 @@ async function main() {
   };
   console.log('[dist] electron', electronVersion, 'targets:', targets.join(', '));
   for (const target of targets) {
+    // Build each target in its own fresh directory: electron-builder reuses and
+    // cleans `win-unpacked` between targets, which hits EBUSY file locks on
+    // Windows when two targets share one output folder in the same process.
+    const stagingRoot = path.join(cacheRoot, 'dist-out', `${target}-${Date.now()}`);
     const targetConfig = {
       ...config,
       win: { ...config.win, target: [{ target, arch: ['x64'] }] },
-      directories: { ...config.directories, output: path.join(root, OUT_DIR) },
+      directories: { ...config.directories, output: stagingRoot },
     };
     if (target === 'nsis') delete targetConfig.portable;
     if (target === 'portable') { delete targetConfig.nsis; delete targetConfig.portable; }
     const artifacts = await builder.build({ targets: builder.Platform.WINDOWS.createTarget(target, builder.Arch.x64), config: targetConfig });
-    console.log('[dist] artifacts:', artifacts.join(', '));
+    const finalDir = path.join(root, OUT_DIR);
+    fs.mkdirSync(finalDir, { recursive: true });
+    const moved = [];
+    for (const artifact of artifacts) {
+      const dest = path.join(finalDir, path.basename(artifact));
+      try {
+        if (fs.existsSync(dest)) fs.rmSync(dest, { force: true });
+        fs.renameSync(artifact, dest);
+        moved.push(dest);
+      } catch {
+        try { fs.copyFileSync(artifact, dest); moved.push(dest); } catch { moved.push(artifact); }
+      }
+    }
+    console.log('[dist] artifacts:', moved.join(', '));
+    try { fs.rmSync(stagingRoot, { recursive: true, force: true, maxRetries: 2 }); } catch { /* locked leftovers stay in .cache */ }
   }
 }
 

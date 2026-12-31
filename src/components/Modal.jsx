@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { tr } from '../i18n.js';
 
 export function Modal({ title, icon: Icon, onClose, children, footer, width = 520 }) {
   useEffect(() => {
@@ -19,13 +20,13 @@ export function Modal({ title, icon: Icon, onClose, children, footer, width = 52
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose && onClose(); }}
       role="dialog"
       aria-modal="true"
-      aria-label={typeof title === 'string' ? title : '对话框'}
+      aria-label={typeof title === 'string' ? title : tr('对话框')}
     >
       <div className="modal" style={{ width: `min(${width}px, 100%)` }}>
         <div className="modal-head">
           {Icon && <span style={{ color: 'var(--amber-deep)', display: 'inline-grid' }}><Icon size={19} /></span>}
           <h3>{title}</h3>
-          <button type="button" className="icon-btn sm" onClick={onClose} aria-label="关闭"><X size={16} /></button>
+          <button type="button" className="icon-btn sm" onClick={onClose} aria-label={tr('关闭')}><X size={16} /></button>
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}

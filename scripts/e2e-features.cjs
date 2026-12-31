@@ -316,6 +316,20 @@ async function main() {
     await page.locator('.sidebar-nav .nav-item', { hasText: '线路与设置' }).click();
     await page.waitForSelector('.set-card', { timeout: 8000 });
     await sleep(300);
+
+    // Language switch: English applies instantly, persists, and switches back.
+    await page.locator('.set-row button', { hasText: /^English$/ }).click();
+    await page.waitForFunction(() => /Discover/.test(document.querySelector('.sidebar-nav .nav-item')?.innerText || ''), null, { timeout: 5000 });
+    const enState = await page.evaluate(() => window.gh.settings.get().then((r) => ({ lang: r.settings.language, htmlLang: document.documentElement.lang })));
+    const enNavLabels = await page.locator('.sidebar-nav .nav-label').allTextContents();
+    const enPageText = await page.locator('.page').innerText();
+    check('switching to English localizes the UI instantly', enState.lang === 'en-US' && enState.htmlLang === 'en' && enNavLabels.includes('Downloads') && enNavLabels.includes('Routes & Settings'), `${enState.lang}/${enState.htmlLang} [${enNavLabels.join(', ')}]`);
+    check('English copy renders across the settings page', enPageText.includes('Interface language') && enPageText.includes('Routes & Settings'), enPageText.slice(0, 60).replace(/\s+/g, ' '));
+    await page.locator('.set-row button', { hasText: '简体中文' }).click();
+    await page.waitForFunction(() => /发现/.test(document.querySelector('.sidebar-nav .nav-item')?.innerText || ''), null, { timeout: 5000 });
+    const zhBack = await page.evaluate(() => window.gh.settings.get().then((r) => r.settings.language));
+    check('switching back to Chinese restores the UI', zhBack === 'zh-CN', `language=${zhBack}`);
+
     const manageBtn = page.locator('.set-card button', { hasText: '管理全部' });
     await manageBtn.first().click();
     await page.waitForSelector('.downloads-page', { timeout: 8000 });

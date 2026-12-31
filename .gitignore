@@ -1,9 +1,8 @@
 node_modules/
 dist/
 release/
+release-*/
 release-build/
-release-v2/
-release-v2-portable/
 .tmp-e2e/
 .cache/
 .workbuddy/

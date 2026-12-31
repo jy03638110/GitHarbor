@@ -67,6 +67,8 @@ const DEFAULT_SETTINGS = {
   downloads: [], // lightweight records { id, file, repo, tag, size, path, ts }
   recent: [],
   sidebarCollapsed: false,
+  language: 'auto', // 'auto' follows the OS locale; 'zh-CN' / 'en-US' override it
+  onboarded: false, // first-run welcome strip / guide dismissed
 };
 
 function sanitizeRoutes(raw) {
@@ -120,6 +122,8 @@ function sanitizeSettings(patch, prev) {
   if (['trending', 'popular', 'recent'].includes(patch.defaultFeed)) next.defaultFeed = patch.defaultFeed;
   if (patch.externalOpen === 'auto' || patch.externalOpen === 'official') next.externalOpen = patch.externalOpen;
   if (typeof patch.sidebarCollapsed === 'boolean') next.sidebarCollapsed = patch.sidebarCollapsed;
+  if (['auto', 'zh-CN', 'en-US'].includes(patch.language)) next.language = patch.language;
+  if (typeof patch.onboarded === 'boolean') next.onboarded = patch.onboarded;
   if (patch.windowBounds && typeof patch.windowBounds === 'object') {
     const { width, height, x, y, maximized } = patch.windowBounds;
     if (Number.isFinite(width) && Number.isFinite(height)) {
@@ -396,12 +400,19 @@ function createWindow() {
   });
   win.webContents.on('render-process-gone', (_e, details) => {
     if (details && details.reason && details.reason !== 'clean-exit' && !win.isDestroyed()) {
+      let en = false;
+      try {
+        if (settings.language === 'en-US') en = true;
+        else if (settings.language === 'auto') en = !/^zh/i.test(app.getLocale() || 'zh-CN');
+      } catch { en = false; }
       dialog.showMessageBox(win, {
         type: 'error',
         title: 'GitHarbor',
-        message: '界面进程意外退出',
-        detail: `原因：${details.reason}。点击「确定」重新载荷界面。`,
-        buttons: ['重新加载', '退出'],
+        message: en ? 'The interface process exited unexpectedly' : '界面进程意外退出',
+        detail: en
+          ? `Reason: ${details.reason}. Click "OK" to reload the interface.`
+          : `原因：${details.reason}。点击「确定」重新载荷界面。`,
+        buttons: en ? ['Reload', 'Quit'] : ['重新加载', '退出'],
         defaultId: 0,
         cancelId: 1,
       }).then(({ response }) => {
@@ -472,7 +483,7 @@ function registerIpc() {
   });
 
   ipcMain.handle('settings:reset', () => {
-    const keep = { token: settings.token, windowBounds: settings.windowBounds, bookmarks: settings.bookmarks, recent: settings.recent, downloads: settings.downloads, sidebarCollapsed: settings.sidebarCollapsed };
+    const keep = { token: settings.token, windowBounds: settings.windowBounds, bookmarks: settings.bookmarks, recent: settings.recent, downloads: settings.downloads, sidebarCollapsed: settings.sidebarCollapsed, language: settings.language, onboarded: settings.onboarded };
     settings = sanitizeSettings({ ...DEFAULT_SETTINGS, ...keep }, {});
     persistSettings();
     emitToRenderer('settings:changed', { settings: publicSettings(), engineConfig: engineConfig() });
@@ -791,7 +802,7 @@ if (!gotLock) {
       engine.benchmark().catch(() => {});
     }, 900);
   }).catch((err) => {
-    dialog.showErrorBox('GitHarbor 启动失败', String((err && err.stack) || err));
+    dialog.showErrorBox(settings.language === 'en-US' ? 'GitHarbor failed to start' : 'GitHarbor 启动失败', String((err && err.stack) || err));
     app.quit();
   });
 

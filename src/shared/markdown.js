@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/common';
+import { tr } from '../i18n.js';
 
 /**
  * Render GitHub-flavored Markdown safely:
@@ -106,6 +107,10 @@ export function renderMarkdown(markdown, opts = {}) {
       img.remove();
     }
   });
+
+  // Localize the copy button on every render so language switches apply to
+  // already-rendered code blocks as well.
+  root.querySelectorAll('[data-copy-code]').forEach((btn) => { btn.textContent = tr('复制'); });
 
   // Task list checkboxes -> static marks (no live inputs in sanitized HTML)
   root.querySelectorAll('input[type="checkbox"]').forEach((input) => {

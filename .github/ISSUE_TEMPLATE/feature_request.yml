@@ -1,0 +1,21 @@
+name: Feature request / 功能建议
+description: Suggest an idea or improvement / 提出新功能或改进建议
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / 想解决的问题
+      description: What are you trying to do, and what gets in the way? / 你想完成什么操作，目前遇到了什么不便？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / 期望的方案
+      description: Describe how you imagine it working. / 描述你期望的交互或效果。
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / 其他可选方案
+      description: Any workarounds or alternatives you have considered. / 你考虑过的替代方案或临时办法。

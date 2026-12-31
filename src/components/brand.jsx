@@ -1,4 +1,6 @@
 /** Brand mark (matches build/icon) + tiny inline glyphs used in brand spots. */
+import { tr } from '../i18n.js';
+
 export function BrandMark({ size = 22, title = 'GitHarbor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-label={title} role="img">
@@ -23,7 +25,7 @@ export function BrandLockup() {
       </div>
       <div className="brand-text">
         <span className="brand-name">GitHarbor</span>
-        <span className="brand-sub">GitHub 桌面工作台</span>
+        <span className="brand-sub">{tr('GitHub 桌面工作台')}</span>
       </div>
     </>
   );

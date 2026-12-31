@@ -5,12 +5,13 @@
  */
 import { base64ToBytes, base64ToText } from './shared/format.js';
 import { parseRepoPair } from './shared/url.js';
+import { tr } from './i18n.js';
 
 export class GhError extends Error {
   constructor(info) {
-    super((info && info.message) || '请求失败');
+    super((info && info.message) || tr('请求失败'));
     this.name = 'GhError';
-    this.info = info || { code: 'UNKNOWN', title: '出现未知错误', message: '请求失败', hint: '' };
+    this.info = info || { code: 'UNKNOWN', title: tr('出现未知错误'), message: tr('请求失败'), hint: '' };
   }
   get code() {
     return this.info.code;
@@ -29,9 +30,9 @@ function bridge() {
   if (typeof window === 'undefined' || !window.gh) {
     throw new GhError({
       code: 'REQUEST_FAILED',
-      title: '未连接桌面服务',
-      message: '请通过 GitHarbor 桌面应用启动，而不是直接在浏览器中打开。',
-      hint: '运行 GitHarbor.exe，或在开发模式下使用 npm run dev。',
+      title: tr('未连接桌面服务'),
+      message: tr('请通过 GitHarbor 桌面应用启动，而不是直接在浏览器中打开。'),
+      hint: tr('运行 GitHarbor.exe，或在开发模式下使用 npm run dev。'),
     });
   }
   return window.gh;
@@ -73,9 +74,9 @@ async function netRequest(kind, target, options = {}, abortHandle = null) {
     if (isGhError(e)) throw e;
     throw new GhError({
       code: 'UNKNOWN',
-      title: '出现未知错误',
-      message: '请求在本地处理时出现异常。',
-      hint: '请重试；若问题持续出现，请重启 GitHarbor。',
+      title: tr('出现未知错误'),
+      message: tr('请求在本地处理时出现异常。'),
+      hint: tr('请重试；若问题持续出现，请重启 GitHarbor。'),
       detail: String((e && e.message) || e),
     });
   } finally {
@@ -125,9 +126,9 @@ export async function apiGet(path, options = {}, abortHandle = null) {
   } catch {
     throw new GhError({
       code: 'INVALID_RESPONSE',
-      title: '线路返回了无效内容',
-      message: '收到的数据无法解析，可能被镜像错误页或网络劫持替换。',
-      hint: '请在「线路与设置」中切换或重新测速线路后重试。',
+      title: tr('线路返回了无效内容'),
+      message: tr('收到的数据无法解析，可能被镜像错误页或网络劫持替换。'),
+      hint: tr('请在「线路与设置」中切换或重新测速线路后重试。'),
     });
   }
   return { data, meta: res.meta, fromCache: res.fromCache, stale: res.stale, revalidated: res.revalidated };
@@ -220,7 +221,7 @@ export const api = {
 
 export function parseRepoOrThrow(owner, repo) {
   const pair = parseRepoPair(`${owner}/${repo}`);
-  if (!pair) throw new GhError({ code: 'REQUEST_FAILED', title: '仓库名称无效', message: '仓库名应形如 owner/repo，仅可包含字母、数字、点、连字符与下划线。', hint: '请返回首页重新输入。' });
+  if (!pair) throw new GhError({ code: 'REQUEST_FAILED', title: tr('仓库名称无效'), message: tr('仓库名应形如 owner/repo，仅可包含字母、数字、点、连字符与下划线。'), hint: tr('请返回首页重新输入。') });
   return pair;
 }
 

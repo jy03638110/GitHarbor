@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search, Compass, Bookmark, Settings, Minus, Square, X, ArrowLeft, ArrowRight, Home, RefreshCw, Wifi, WifiOff, Copy,
   Check, CircleAlert, Info, KeyRound, Route, Sparkles, ChevronRight, ExternalLink, Clock, BookmarkCheck, Trash2, Activity, PlugZap,
-  PanelLeftClose, PanelLeftOpen, Download,
+  PanelLeftClose, PanelLeftOpen, Download, CircleHelp, Link2,
 } from 'lucide-react';
 import { BrandMark, BrandLockup } from './components/brand.jsx';
 import { Avatar } from './components/Avatar.jsx';
@@ -16,13 +16,22 @@ import { parseSmartInput, smartToEntry } from './shared/url.js';
 import { formatResetShort } from './shared/format.js';
 import { updateRouteStatus, subscribeRouteStatus, getRouteStatus, openGithubInBrowser } from './api.js';
 import { useDownloadHistory } from './downloads.js';
+import { tr, setLanguage, resolveLanguage, getLanguage } from './i18n.js';
 
 const EMPTY_SETTINGS = {
   token: '', routes: [], routeMode: 'auto', manualRoute: null, fastMode: true, pageSize: 20, defaultFeed: 'trending',
-  externalOpen: 'auto', bookmarks: [], recent: [], downloads: [], windowBounds: null, tokenConfigured: false, sidebarCollapsed: false,
+  externalOpen: 'auto', bookmarks: [], recent: [], downloads: [], windowBounds: null, tokenConfigured: false,
+  sidebarCollapsed: false, language: 'auto', onboarded: false,
 };
 
 const VIEW_TITLES = { home: '发现', search: '搜索', repo: '仓库', settings: '线路与设置', downloads: '下载管理' };
+
+const GUIDE_EXAMPLES = [
+  'https://github.com/electron/electron',
+  'https://github.com/electron/electron/releases',
+  'https://github.com/electron/electron/issues',
+  'owner/repo',
+];
 
 function routeKeyFor(entry, pages) {
   if (!entry) return '';
@@ -53,6 +62,10 @@ function normalizeEntry(raw) {
 
 export default function App() {
   const [settings, setSettings] = useState(EMPTY_SETTINGS);
+  // Apply the persisted/auto language before any child renders; switching the
+  // setting updates `settings` and re-renders the whole tree with the new copy.
+  setLanguage(resolveLanguage(settings.language));
+  const [guideOpen, setGuideOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [bootError, setBootError] = useState(null);
   const [history, setHistory] = useState([]);
@@ -104,11 +117,15 @@ export default function App() {
 
   // ------------------------------------------------------------ boot
   useEffect(() => {
+    document.documentElement.lang = getLanguage() === 'en-US' ? 'en' : 'zh-CN';
+  }, [settings.language]);
+
+  useEffect(() => {
     let alive = true;
     (async () => {
       try {
         if (!window.gh) {
-          setBootError('未检测到桌面服务。请通过 GitHarbor.exe 启动应用，而不是在浏览器中直接打开页面。');
+          setBootError(tr('未检测到桌面服务。请通过 GitHarbor.exe 启动应用，而不是在浏览器中直接打开页面。'));
           setReady(true);
           return;
         }
@@ -123,7 +140,7 @@ export default function App() {
         }
         window.gh.win.isMaximized().then((r) => { if (alive && r && r.ok) setMaximized(r.maximized); }).catch(() => {});
       } catch (e) {
-        if (alive) setBootError('读取本地设置失败：' + String((e && e.message) || e));
+        if (alive) setBootError(tr('读取本地设置失败：{detail}', { detail: String((e && e.message) || e) }));
       } finally {
         if (alive) setReady(true);
       }
@@ -166,8 +183,8 @@ export default function App() {
 
   // Track online/offline
   useEffect(() => {
-    const on = () => { setOnline(true); toast('网络已恢复连接', 'ok'); };
-    const off = () => { setOnline(false); toast('网络连接已断开，部分内容可能无法加载', 'warn'); };
+    const on = () => { setOnline(true); toast(tr('网络已恢复连接'), 'ok'); };
+    const off = () => { setOnline(false); toast(tr('网络连接已断开，部分内容可能无法加载'), 'warn'); };
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
@@ -269,6 +286,11 @@ export default function App() {
     const next = !settingsRef.current.sidebarCollapsed;
     setSettings((prev) => ({ ...prev, sidebarCollapsed: next }));
     window.gh?.settings.update({ sidebarCollapsed: next }).catch(() => {});
+  }, []);
+  const dismissOnboarding = useCallback(() => {
+    if (settingsRef.current.onboarded) return;
+    setSettings((prev) => ({ ...prev, onboarded: true }));
+    window.gh?.settings.update({ onboarded: true }).catch(() => {});
   }, []);
 
   // Initial route: default to home
@@ -395,6 +417,14 @@ export default function App() {
   // Unused warning: enabled routes but all disabled
   const canNavigateBack = historyIndex > 0;
   const canNavigateForward = historyIndex >= 0 && historyIndex < history.length - 1;
+  const routeLabel = tr(activeRouteName || (settings.routeMode === 'manual' ? '手动线路' : '自动选线'));
+  let routeMiniTitle;
+  if (!online) routeMiniTitle = tr('网络已断开 · 点击打开线路与设置');
+  else if (activeRouteName && lastGoodMs != null) {
+    routeMiniTitle = tr('当前线路：{name} · 上次响应 {ms} ms · {n} 条已启用 · 点击打开线路与设置', { name: routeLabel, ms: lastGoodMs, n: enabledRouteCount });
+  } else {
+    routeMiniTitle = tr('当前线路：{name} · {n} 条已启用 · 点击打开线路与设置', { name: routeLabel, n: enabledRouteCount });
+  }
 
   // Compute history for sidebar (last 5 distinct repos)
   const recentFromSettings = (settings.recent || []).slice(0, 5);
@@ -492,9 +522,9 @@ export default function App() {
           <div className="error-state" style={{ maxWidth: 560 }} role="alert">
             <div className="error-icon"><CircleAlert size={21} /></div>
             <div className="error-body">
-              <div className="error-title">无法启动 GitHarbor</div>
+              <div className="error-title">{tr('无法启动 GitHarbor')}</div>
               <div className="error-message">{bootError}</div>
-              <div className="error-hint">请关闭此窗口，运行 GitHarbor 安装版或便携版可执行文件。</div>
+              <div className="error-hint">{tr('请关闭此窗口，运行 GitHarbor 安装版或便携版可执行文件。')}</div>
             </div>
           </div>
         </div>
@@ -513,17 +543,17 @@ export default function App() {
 
       <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
         {/* ============ Sidebar ============ */}
-        <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`} aria-label="侧边栏">
+        <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`} aria-label={tr('侧边栏')}>
           <div className="sidebar-head">
-            <div className="brand" onClick={() => navigate({ view: 'home' })} role="button" tabIndex={-1} title="回到发现页">
+            <div className="brand" onClick={() => navigate({ view: 'home' })} role="button" tabIndex={-1} title={tr('回到发现页')}>
               <BrandLockup />
             </div>
             <button
               type="button"
               className="sidebar-toggle"
               onClick={toggleSidebar}
-              title={sidebarCollapsed ? '展开侧边栏（Ctrl + B）' : '折叠侧边栏（Ctrl + B）'}
-              aria-label={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+              title={sidebarCollapsed ? tr('展开侧边栏（Ctrl + B）') : tr('折叠侧边栏（Ctrl + B）')}
+              aria-label={sidebarCollapsed ? tr('展开侧边栏') : tr('折叠侧边栏')}
               aria-expanded={!sidebarCollapsed}
               aria-controls="sidebar-nav"
             >
@@ -531,11 +561,11 @@ export default function App() {
             </button>
           </div>
 
-          <nav className="sidebar-nav" id="sidebar-nav" aria-label="主导航">
-            <SideNavItem icon={Compass} label="发现" collapsed={sidebarCollapsed} active={currentEntry && currentEntry.view === 'home'} onClick={() => navigate({ view: 'home' })} />
+          <nav className="sidebar-nav" id="sidebar-nav" aria-label={tr('主导航')}>
+            <SideNavItem icon={Compass} label={tr('发现')} collapsed={sidebarCollapsed} active={currentEntry && currentEntry.view === 'home'} onClick={() => navigate({ view: 'home' })} />
             <SideNavItem
               icon={Search}
-              label="搜索"
+              label={tr('搜索')}
               collapsed={sidebarCollapsed}
               active={currentEntry && currentEntry.view === 'search'}
               onClick={() => {
@@ -543,15 +573,15 @@ export default function App() {
                 setTimeout(() => setSearchFocusSignal((n) => n + 1), 50);
               }}
             />
-            <SideNavItem icon={Bookmark} label="我的收藏" collapsed={sidebarCollapsed} active={bookmarksOpen} badge={favoriteList.length} onClick={() => setBookmarksOpen(true)} />
-            <SideNavItem icon={Download} label="下载管理" collapsed={sidebarCollapsed} active={currentEntry && currentEntry.view === 'downloads'} badge={downloadHistory.items.length > 0 ? downloadHistory.items.length : null} onClick={() => navigate({ view: 'downloads' })} />
-            <SideNavItem icon={Settings} label="线路与设置" collapsed={sidebarCollapsed} active={currentEntry && currentEntry.view === 'settings'} onClick={() => navigate({ view: 'settings' })} />
+            <SideNavItem icon={Bookmark} label={tr('我的收藏')} collapsed={sidebarCollapsed} active={bookmarksOpen} badge={favoriteList.length} onClick={() => setBookmarksOpen(true)} />
+            <SideNavItem icon={Download} label={tr('下载管理')} collapsed={sidebarCollapsed} active={currentEntry && currentEntry.view === 'downloads'} badge={downloadHistory.items.length > 0 ? downloadHistory.items.length : null} onClick={() => navigate({ view: 'downloads' })} />
+            <SideNavItem icon={Settings} label={tr('线路与设置')} collapsed={sidebarCollapsed} active={currentEntry && currentEntry.view === 'settings'} onClick={() => navigate({ view: 'settings' })} />
           </nav>
 
-          <div className="side-section-label" style={{ flex: 'none' }}>最近访问</div>
-          <div className="sidebar-recent" aria-label="最近访问的仓库">
+          <div className="side-section-label" style={{ flex: 'none' }}>{tr('最近访问')}</div>
+          <div className="sidebar-recent" aria-label={tr('最近访问的仓库')}>
             {recentFromSettings.length === 0 && (
-              <div className="tiny faint" style={{ padding: '2px 10px', lineHeight: 1.6 }}>打开过的仓库会出现在这里</div>
+              <div className="tiny faint" style={{ padding: '2px 10px', lineHeight: 1.6 }}>{tr('打开过的仓库会出现在这里')}</div>
             )}
             {recentFromSettings.map((r) => (
               <button key={`${r.owner}/${r.repo}`} type="button" className="nav-item" style={{ padding: '6px 10px', fontSize: 12.5 }} onClick={() => navigate({ view: 'repo', owner: r.owner, repo: r.repo })} title={`${r.owner}/${r.repo}`}>
@@ -567,30 +597,28 @@ export default function App() {
               type="button"
               className="route-mini"
               onClick={() => navigate({ view: 'settings' })}
-              title={!online
-                ? '网络已断开 · 点击打开线路与设置'
-                : `当前线路：${activeRouteName || (settings.routeMode === 'manual' ? '手动线路' : '自动选线')}${activeRouteName && lastGoodMs != null ? ` · 上次响应 ${lastGoodMs} ms` : ''} · ${enabledRouteCount} 条已启用 · 点击打开线路与设置`}
+              title={routeMiniTitle}
             >
               <div className="route-mini-head">
-                <span className="route-mini-label">当前线路</span>
+                <span className="route-mini-label">{tr('当前线路')}</span>
                 <span className={`live-dot ${!online ? 'off' : activeRouteName ? '' : 'warn'}`} />
               </div>
               <div className="route-mini-name">
-                {activeRouteName || (settings.routeMode === 'manual' ? '手动线路' : '自动选线')}
+                {routeLabel}
               </div>
               <div className="route-mini-meta">
                 {!online ? (
-                  <span style={{ color: 'var(--red)' }}>网络已断开</span>
+                  <span style={{ color: 'var(--red)' }}>{tr('网络已断开')}</span>
                 ) : activeRouteName ? (
                   <>
                     <Wifi size={12} />
-                    <span>上次响应 <strong>{lastGoodMs != null ? lastGoodMs + " ms" : "—"}</strong></span>
-                    <span>· {enabledRouteCount} 条已启用</span>
+                    <span>{tr('上次响应')} <strong>{lastGoodMs != null ? lastGoodMs + ' ms' : '—'}</strong></span>
+                    <span>· {tr('{n} 条已启用', { n: enabledRouteCount })}</span>
                   </>
                 ) : (
                   <>
                     <Route size={12} />
-                    <span>{enabledRouteCount} 条线路待命</span>
+                    <span>{tr('{n} 条线路待命', { n: enabledRouteCount })}</span>
                   </>
                 )}
               </div>
@@ -598,11 +626,11 @@ export default function App() {
                 <div
                   className="route-mini-meta"
                   style={{ color: 'var(--amber-deep)', marginTop: 5 }}
-                  title={`官方直连 API 匿名额度已用完（60 次/小时）。镜像线路已自动接管。${quota.resetAt ? `额度${formatResetShort(quota.resetAt)}。` : ''}在「线路与设置」配置 GitHub Token 可提升至 5,000 次/小时。`}
+                  title={tr('官方直连 API 匿名额度已用完（60 次/小时），镜像线路已自动接管。在「线路与设置」配置 GitHub Token 可提升至 5,000 次/小时。')}
                 >
                   <KeyRound size={11} />
                   <span>
-                    <strong className="route-mini-quota-lead" style={{ color: 'inherit', fontFamily: 'inherit', fontSize: 'inherit', whiteSpace: 'normal' }}>官方额度已用完</strong>
+                    <strong className="route-mini-quota-lead" style={{ color: 'inherit', fontFamily: 'inherit', fontSize: 'inherit', whiteSpace: 'normal' }}>{tr('官方额度已用完')}</strong>
                     {quota.resetAt ? ` · ${formatResetShort(quota.resetAt)}` : ''}
                   </span>
                 </div>
@@ -610,7 +638,7 @@ export default function App() {
             </button>
             <div className="sidebar-version">
               <span>GitHarbor v1.0.0</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span className={`live-dot ${online ? '' : 'off'}`} style={{ width: 6, height: 6 }} /> {online ? '在线' : '离线'}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span className={`live-dot ${online ? '' : 'off'}`} style={{ width: 6, height: 6 }} /> {online ? tr('在线') : tr('离线')}</span>
             </div>
           </div>
         </aside>
@@ -619,10 +647,10 @@ export default function App() {
         <div className="main-col">
           <header className="topbar">
             <div className="nav-arrows">
-              <button type="button" className="icon-btn" disabled={!canNavigateBack} onClick={goBack} title="后退（Alt + ← 或鼠标侧键）" aria-label="后退"><ArrowLeft size={18} /></button>
-              <button type="button" className="icon-btn" disabled={!canNavigateForward} onClick={goForward} title="前进（Alt + → 或鼠标侧键）" aria-label="前进"><ArrowRight size={18} /></button>
-              <button type="button" className="icon-btn" onClick={reloadCurrent} title="刷新当前页面（F5）" aria-label="刷新当前页面"><RefreshCw size={16} className={pageRetry && !ready ? 'spin' : ''} /></button>
-              <button type="button" className="icon-btn" onClick={() => navigate({ view: 'home' })} title="回到发现页" aria-label="回到发现页"><Home size={17} /></button>
+              <button type="button" className="icon-btn" disabled={!canNavigateBack} onClick={goBack} title={tr('后退（Alt + ← 或鼠标侧键）')} aria-label={tr('后退')}><ArrowLeft size={18} /></button>
+              <button type="button" className="icon-btn" disabled={!canNavigateForward} onClick={goForward} title={tr('前进（Alt + → 或鼠标侧键）')} aria-label={tr('前进')}><ArrowRight size={18} /></button>
+              <button type="button" className="icon-btn" onClick={reloadCurrent} title={tr('刷新当前页面（F5）')} aria-label={tr('刷新当前页面')}><RefreshCw size={16} className={pageRetry && !ready ? 'spin' : ''} /></button>
+              <button type="button" className="icon-btn" onClick={() => navigate({ view: 'home' })} title={tr('回到发现页')} aria-label={tr('回到发现页')}><Home size={17} /></button>
             </div>
 
             <div className="address-wrap">
@@ -635,9 +663,9 @@ export default function App() {
                   onChange={(e) => setAddress(e.target.value)}
                   onFocus={(e) => { setAddressFocused(true); e.target.select(); }}
                   onBlur={() => { setAddressFocused(false); }}
-                  placeholder="搜索仓库，或粘贴 GitHub 链接 / owner/repo…"
+                  placeholder={tr('搜索仓库，或粘贴 GitHub 链接 / owner/repo…')}
                   spellCheck={false}
-                  aria-label="地址与搜索栏"
+                  aria-label={tr('地址与搜索栏')}
                 />
                 <span className="address-kbd">Ctrl K</span>
               </form>
@@ -645,27 +673,28 @@ export default function App() {
 
             <div className="topbar-right">
               {quota && !quota.limited && !settings.tokenConfigured && typeof quota.remaining === 'number' && (
-                <button type="button" className="top-chip" onClick={() => navigate({ view: 'settings' })} title="官方 API 匿名额度，配置 Token 可提升至 5,000 次/小时">
+                <button type="button" className="top-chip" onClick={() => navigate({ view: 'settings' })} title={tr('官方 API 匿名额度，配置 Token 可提升至 5,000 次/小时')}>
                   <Wifi size={13} color="var(--green)" />
-                  <span className="mono">{quota.remaining}/{quota.limit || 60} 额度</span>
+                  <span className="mono">{tr('{remaining}/{limit} 额度', { remaining: quota.remaining, limit: quota.limit || 60 })}</span>
                 </button>
               )}
               {quota && quota.limited && (
-                <button type="button" className="top-chip top-chip--limited" onClick={() => navigate({ view: 'settings' })} title="官方直连额度已用完，已自动改用镜像 API 线路。点击打开线路与设置。" style={{ borderColor: 'var(--amber-soft-2)', background: 'var(--amber-soft)', color: '#8a5310' }}>
+                <button type="button" className="top-chip top-chip--limited" onClick={() => navigate({ view: 'settings' })} title={tr('官方直连额度已用完，已自动改用镜像 API 线路。点击打开线路与设置。')} style={{ borderColor: 'var(--amber-soft-2)', background: 'var(--amber-soft)', color: '#8a5310' }}>
                   <KeyRound size={13} />
-                  <span>官方额度用尽 · 镜像接管</span>
+                  <span>{tr('官方额度用尽 · 镜像接管')}</span>
                 </button>
               )}
               {settings.tokenConfigured && (
-                <button type="button" className="top-chip" onClick={() => navigate({ view: 'settings' })} title="Token 已配置，官方额度 5,000 次/小时。点击打开线路与设置。">
+                <button type="button" className="top-chip" onClick={() => navigate({ view: 'settings' })} title={tr('Token 已配置，官方额度 5,000 次/小时。点击打开线路与设置。')}>
                   <KeyRound size={13} color="var(--green)" />
-                  <span>Token 已启用</span>
+                  <span>{tr('Token 已启用')}</span>
                 </button>
               )}
-              <button type="button" className="top-chip top-chip--route" onClick={() => navigate({ view: 'settings' })} title={`当前线路：${activeRouteName || '自动选线'} · 点击打开线路与设置`}>
+              <button type="button" className="top-chip top-chip--route" onClick={() => navigate({ view: 'settings' })} title={tr('当前线路：{name} · 点击打开线路与设置', { name: routeLabel })}>
                 <Route size={13} />
-                <span className="top-chip-route-label">{activeRouteName || '自动选线'}</span>
+                <span className="top-chip-route-label">{routeLabel}</span>
               </button>
+              <button type="button" className="icon-btn topbar-help" onClick={() => setGuideOpen(true)} title={tr('快速上手')} aria-label={tr('快速上手')}><CircleHelp size={17} /></button>
             </div>
           </header>
 
@@ -674,8 +703,8 @@ export default function App() {
           {online && (enabledRouteCount === 0 || (ready && (settings.routes || []).length === 0)) && (
             <div className="banner warn" role="status">
               <Route size={15} />
-              <div style={{ flex: 1 }}><strong>还没有启用的访问线路。</strong> {!(settings.routes || []).length ? '应用需要至少一条线路才能访问 GitHub。' : '前往「线路与设置」启用或添加一条线路即可恢复访问。'}</div>
-              <button type="button" className="btn sm" onClick={() => navigate({ view: 'settings' })}>去设置</button>
+              <div style={{ flex: 1 }}><strong>{tr('还没有启用的访问线路。')}</strong> {!(settings.routes || []).length ? tr('应用需要至少一条线路才能访问 GitHub。') : tr('前往「线路与设置」启用或添加一条线路即可恢复访问。')}</div>
+              <button type="button" className="btn sm" onClick={() => navigate({ view: 'settings' })}>{tr('去设置')}</button>
             </div>
           )}
         </div>
@@ -685,10 +714,24 @@ export default function App() {
               <div className="banner warn" role="status">
                 <KeyRound size={15} />
                 <div style={{ flex: 1 }}>
-                  <strong>官方直连 API 匿名额度已用完</strong>（60 次/小时）。镜像 API 线路已自动接管，应用仍可继续浏览；配置 GitHub Token 可获得 5,000 次/小时官方额度。
+                  <strong>{tr('官方直连 API 匿名额度已用完')}</strong>{tr('（60 次/小时）。镜像 API 线路已自动接管，应用仍可继续浏览；配置 GitHub Token 可获得 5,000 次/小时官方额度。')}
                 </div>
-                <button type="button" className="btn sm" onClick={() => navigate({ view: 'settings' })}>配置 Token</button>
-                <button type="button" className="icon-btn sm" title="不再提示" aria-label="不再提示" onClick={() => setBannerDismissed(true)}><X size={14} /></button>
+                <button type="button" className="btn sm" onClick={() => navigate({ view: 'settings' })}>{tr('配置 Token')}</button>
+                <button type="button" className="icon-btn sm" title={tr('不再提示')} aria-label={tr('不再提示')} onClick={() => setBannerDismissed(true)}><X size={14} /></button>
+              </div>
+            </div>
+          )}
+
+          {ready && !settings.onboarded && (
+            <div className="firstrun-wrap">
+              <div className="firstrun">
+                <span className="firstrun-ic"><Sparkles size={15} /></span>
+                <div className="firstrun-main">
+                  <strong>{tr('欢迎使用 GitHarbor')}</strong>
+                  <span>{tr('粘贴 GitHub 链接或输入 owner/repo 即可直达仓库；Ctrl + K 聚焦搜索，Ctrl + B 折叠 / 展开侧边栏。')}</span>
+                </div>
+                <button type="button" className="btn sm amber" onClick={() => setGuideOpen(true)}><CircleHelp size={13} /> {tr('快速上手')}</button>
+                <button type="button" className="icon-btn sm" title={tr('不再提示')} aria-label={tr('不再提示')} onClick={dismissOnboarding}><X size={14} /></button>
               </div>
             </div>
           )}
@@ -720,15 +763,15 @@ export default function App() {
 
       {bookmarksOpen && (
         <Modal
-          title="我的收藏"
+          title={tr('我的收藏')}
           icon={Bookmark}
           width={560}
           onClose={() => setBookmarksOpen(false)}
-          footer={<button type="button" className="btn" onClick={() => setBookmarksOpen(false)}>关闭</button>}
+          footer={<button type="button" className="btn" onClick={() => setBookmarksOpen(false)}>{tr('关闭')}</button>}
         >
           {favoriteList.length === 0 ? (
             <div style={{ padding: '18px 4px', color: 'var(--muted)' }}>
-              还没有收藏的仓库。在仓库页点击「收藏」，或在搜索结果里点击书签图标即可加入收藏。
+              {tr('还没有收藏的仓库。在仓库页点击「收藏」，或在搜索结果里点击书签图标即可加入收藏。')}
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
@@ -737,14 +780,81 @@ export default function App() {
                   <Avatar id={0} login={b.owner} size="sm" />
                   <button type="button" onClick={() => { setBookmarksOpen(false); navigate({ view: 'repo', owner: b.owner, repo: b.repo }); }} style={{ flex: 1, minWidth: 0, textAlign: 'left', border: 0, background: 'transparent', padding: 0 }}>
                     <div className="truncate" style={{ fontWeight: 700, fontSize: 13.5 }}>{b.owner} / {b.repo}</div>
-                    <div className="tiny faint">收藏于 {new Date(b.addedAt).toLocaleDateString()}</div>
+                    <div className="tiny faint">{tr('收藏于 {date}', { date: new Date(b.addedAt).toLocaleDateString() })}</div>
                   </button>
-                  <button type="button" className="icon-btn sm" title="在浏览器打开" aria-label="在浏览器打开" onClick={() => openGithubInBrowser(`https://github.com/${b.owner}/${b.repo}`, settings)}><ExternalLink size={14} /></button>
-                  <button type="button" className="icon-btn sm" title="取消收藏" aria-label="取消收藏" onClick={() => window.gh.settings.update({ bookmarks: favoriteList.filter((x) => !(x.owner === b.owner && x.repo === b.repo)) })}><Trash2 size={14} /></button>
+                  <button type="button" className="icon-btn sm" title={tr('在浏览器打开')} aria-label={tr('在浏览器打开')} onClick={() => openGithubInBrowser(`https://github.com/${b.owner}/${b.repo}`, settings)}><ExternalLink size={14} /></button>
+                  <button type="button" className="icon-btn sm" title={tr('取消收藏')} aria-label={tr('取消收藏')} onClick={() => window.gh.settings.update({ bookmarks: favoriteList.filter((x) => !(x.owner === b.owner && x.repo === b.repo)) })}><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>
           )}
+        </Modal>
+      )}
+
+      {guideOpen && (
+        <Modal
+          title={tr('快速上手')}
+          icon={CircleHelp}
+          width={660}
+          onClose={() => setGuideOpen(false)}
+          footer={(
+            <>
+              <button type="button" className="btn ghost" onClick={() => { dismissOnboarding(); setGuideOpen(false); }}>{tr('不再显示这一提示')}</button>
+              <button type="button" className="btn primary" onClick={() => { dismissOnboarding(); setGuideOpen(false); }}>{tr('开始探索')}</button>
+            </>
+          )}
+        >
+          <div className="guide">
+            <p className="guide-lead">{tr('三步开始浏览 GitHub：粘贴链接直达仓库、在应用内查看源码与 Issues、发布包直接下载到本机。')}</p>
+            <div className="guide-steps">
+              {[
+                { n: 1, icon: Link2, title: tr('粘贴链接或直接搜索'), desc: tr('在顶部地址栏粘贴 github.com 的仓库、Issue、PR、Release 或文件链接，回车直达；也可以输入 owner/repo 或关键词搜索。') },
+                { n: 2, icon: Compass, title: tr('浏览仓库内容'), desc: tr('仓库页集中展示 README、文件树与源码预览、Issues / Pull Requests 和版本发布；侧边栏可折叠为图标栏，内容区会随窗口宽度自适应。') },
+                { n: 3, icon: Download, title: tr('下载与管理文件'), desc: tr('在「版本发布」中可直接下载发布包，自动切换可用线路；所有下载记录集中在「下载管理」，可打开、定位文件夹或清理本地文件。') },
+              ].map(({ n, icon: Icon, title, desc }) => (
+                <div key={n} className="guide-step">
+                  <span className="guide-step-n">{n}</span>
+                  <div className="guide-step-body">
+                    <div className="guide-step-title"><Icon size={14} /> {title}</div>
+                    <div className="guide-step-desc">{desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="guide-try">
+              <span className="guide-try-label">{tr('试试示例链接')}</span>
+              <div className="row gap-6 wrap">
+                {GUIDE_EXAMPLES.map((ex) => (
+                  <button
+                    key={ex}
+                    type="button"
+                    className="chip clickable"
+                    title={tr('点击将直接打开示例')}
+                    onClick={() => { setGuideOpen(false); dismissOnboarding(); submitAddress(ex); }}
+                  >
+                    {ex}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="guide-shortcuts">
+              <div className="guide-subtitle">{tr('快捷键与鼠标')}</div>
+              <div className="guide-grid">
+                {[
+                  ['Ctrl + K', tr('聚焦搜索')],
+                  ['Ctrl + L', tr('聚焦地址栏')],
+                  ['Ctrl + B', tr('折叠 / 展开侧边栏')],
+                  ['Alt + ← / →', tr('后退 / 前进')],
+                  [tr('鼠标侧键'), tr('后退 / 前进')],
+                  ['F5', tr('重新加载当前页面')],
+                  ['F11', tr('全屏')],
+                ].map(([k, v], i) => (
+                  <div key={`${k}-${i}`} className="guide-kv"><kbd>{k}</kbd><span>{v}</span></div>
+                ))}
+              </div>
+            </div>
+            <p className="guide-foot">{tr('随时可以点击右上角的「?」按钮再次打开本指南。')}</p>
+          </div>
         </Modal>
       )}
     </div>
@@ -774,15 +884,15 @@ function TitleBar({ maximized, onMin, onMax, onClose }) {
         <BrandMark size={14} /> GitHarbor
       </span>
       <div className="win-controls">
-        <button type="button" className="win-btn" onClick={onMin} title="最小化" aria-label="最小化"><Minus size={15} /></button>
-        <button type="button" className="win-btn" onClick={onMax} title={maximized ? '还原' : '最大化'} aria-label={maximized ? '还原窗口' : '最大化窗口'}>
+        <button type="button" className="win-btn" onClick={onMin} title={tr('最小化')} aria-label={tr('最小化')}><Minus size={15} /></button>
+        <button type="button" className="win-btn" onClick={onMax} title={maximized ? tr('还原') : tr('最大化')} aria-label={maximized ? tr('还原窗口') : tr('最大化窗口')}>
           {maximized ? (
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
             </svg>
           ) : <Square size={12} />}
         </button>
-        <button type="button" className="win-btn close" onClick={onClose} title="关闭" aria-label="关闭窗口"><X size={17} /></button>
+        <button type="button" className="win-btn close" onClick={onClose} title={tr('关闭')} aria-label={tr('关闭窗口')}><X size={17} /></button>
       </div>
     </div>
   );

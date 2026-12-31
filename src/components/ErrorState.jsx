@@ -1,5 +1,7 @@
 import { AlertTriangle, RotateCw, Settings, Copy, ChevronDown, WifiOff, Clock, KeyRound, SearchX, ServerCrash, FileQuestion, Lock, DownloadCloud, CircleAlert } from 'lucide-react';
 import { copyText } from '../api.js';
+import { tr } from '../i18n.js';
+import { localizeErrorInfo } from '../shared/errors.js';
 
 const ICONS = {
   OFFLINE: WifiOff,
@@ -28,7 +30,7 @@ const RETRY_LABEL = {
 export function describeError(err) {
   const info = err && (err.info || err.ghError || err);
   if (!info || !info.code) {
-    return { code: 'UNKNOWN', title: '出现未知错误', message: String((err && err.message) || '请求失败'), hint: '', detail: '' };
+    return { code: 'UNKNOWN', title: tr('出现未知错误'), message: String((err && err.message) || tr('请求失败')), hint: '', detail: '' };
   }
   return info;
 }
@@ -41,22 +43,22 @@ export function ErrorState({
   onRetry,
   onOpenSettings,
   onBack,
-  backLabel = '返回',
+  backLabel = tr('返回'),
   compact = false,
   extraActions = null,
   retrying = false,
   style,
 }) {
-  const info = describeError(error);
+  const info = localizeErrorInfo(describeError(error));
   const Icon = ICONS[info.code] || AlertTriangle;
-  const retryLabel = RETRY_LABEL[info.code] || '重试';
+  const retryLabel = tr(RETRY_LABEL[info.code] || '重试');
   const copyDiagnostics = () => {
     const text = [
-      `GitHarbor 诊断信息`,
-      `错误类型: ${info.code} (${info.title || ''})`,
-      `说明: ${info.message || ''}`,
-      info.detail ? `详情:\n${info.detail}` : '',
-      `时间: ${new Date().toLocaleString()}`,
+      tr('GitHarbor 诊断信息'),
+      tr('错误类型: {code} ({title})', { code: info.code, title: info.title || '' }),
+      tr('说明: {message}', { message: info.message || '' }),
+      info.detail ? tr('详情:\n{detail}', { detail: info.detail }) : '',
+      tr('时间: {time}', { time: new Date().toLocaleString() }),
     ].filter(Boolean).join('\n');
     copyText(text);
   };
@@ -65,7 +67,7 @@ export function ErrorState({
       <div className="error-icon"><Icon size={compact ? 18 : 21} strokeWidth={2.1} /></div>
       <div className="error-body">
         <div className="error-title">
-          {info.title || '请求失败'}
+          {info.title || tr('请求失败')}
           {info.code && <span className="error-code">{info.code}</span>}
         </div>
         <div className="error-message">{info.message}</div>
@@ -73,25 +75,25 @@ export function ErrorState({
         <div className="error-actions">
           {onRetry && (
             <button type="button" className="btn primary sm" onClick={onRetry} disabled={retrying}>
-              <RotateCw size={13} className={retrying ? 'spin' : ''} /> {retrying ? '正在重试…' : retryLabel}
+              <RotateCw size={13} className={retrying ? 'spin' : ''} /> {retrying ? tr('正在重试…') : retryLabel}
             </button>
           )}
           {onOpenSettings && info.code !== 'NOT_FOUND' && (
             <button type="button" className="btn sm" onClick={onOpenSettings}>
-              <Settings size={13} /> 线路与设置
+              <Settings size={13} /> {tr('线路与设置')}
             </button>
           )}
           {onBack && (
             <button type="button" className="btn ghost sm" onClick={onBack}>{backLabel}</button>
           )}
           {extraActions}
-          <button type="button" className="btn ghost sm" onClick={copyDiagnostics} title="复制错误类型、线路尝试记录与时间，便于排查">
-            <Copy size={13} /> 复制诊断
+          <button type="button" className="btn ghost sm" onClick={copyDiagnostics} title={tr('复制错误类型、线路尝试记录与时间，便于排查')}>
+            <Copy size={13} /> {tr('复制诊断')}
           </button>
         </div>
         {info.detail && (
           <details className="error-details">
-            <summary><ChevronDown size={13} /> 详细信息</summary>
+            <summary><ChevronDown size={13} /> {tr('详细信息')}</summary>
             <pre>{info.detail}</pre>
           </details>
         )}
@@ -114,7 +116,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 export function SkeletonList({ rows = 4, card = true, height = 118 }) {
   const items = Array.from({ length: rows });
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-busy="true" aria-label="加载中">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-busy="true" aria-label={tr('加载中')}>
       {items.map((_, i) => (
         card ? (
           <div key={i} className="skeleton" style={{ height, borderRadius: 16, opacity: 1 - i * 0.12 }} />
