@@ -213,13 +213,13 @@ async function makeBanner(page, lang, homePngPath) {
     titleA: '稳定、快速访问',
     titleB: 'GitHub 的桌面工作台',
     sub: '多线路自动选线 · 源码与 Issues 浏览 · 应用内直接下载发布包',
-    chips: ['开源 MIT', 'Windows 10 / 11', '简体中文 / English', '免安装便携版'],
+    chips: ['开源 Apache-2.0', 'Windows 10 / 11', '简体中文 / English', '免安装便携版'],
     caption: '跨过网络波动，直达 GitHub 核心内容',
   } : {
     titleA: 'The desktop',
     titleB: 'workbench for GitHub',
     sub: 'Smart route failover · Source & issues · In-app downloads',
-    chips: ['Open source MIT', 'Windows 10 / 11', 'English / 简体中文', 'Portable build'],
+    chips: ['Open source Apache-2.0', 'Windows 10 / 11', 'English / 简体中文', 'Portable build'],
     caption: 'Every repository, within reach',
   };
   const font = isZh

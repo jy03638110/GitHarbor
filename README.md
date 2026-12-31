@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-2f6fb5?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Electron-37-1d2c39?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
   <img src="https://img.shields.io/badge/React-18-149eca?style=flat-square&logo=react&logoColor=white" alt="React" />
-  <img src="https://img.shields.io/badge/license-MIT-2e8b62?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/license-Apache%202.0-2e8b62?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/UI-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20English-e89b3c?style=flat-square" alt="UI languages" />
 </p>
 
@@ -179,7 +179,7 @@
 - **Token 只在本机**：GitHub Token 仅保存在本机用户数据目录的 `settings.json` 中（未上传、未同步，请勿在共享电脑上长期保留，使用后可在设置中清除）。Token 只会随官方 `api.github.com` 直连请求发送，**任何加速镜像都不会收到 Token**。
 - **公开仓库无需 Token**：匿名访问即可浏览公开内容（官方直连 60 次/小时）；需要更高额度或访问私有仓库时再配置 Token（私有仓库需勾选 `repo` 权限）。
 - **诊断信息不含敏感数据**：错误卡片的「复制诊断」只包含错误类型、说明、线路尝试记录与时间，不包含 Token。
-- **开源可审计**：全部代码以 MIT 许可开源，欢迎审查，也欢迎按 [从源码运行与构建](#从源码运行与构建) 自行打包。
+- **开源可审计**：全部代码以 Apache-2.0 许可开源，欢迎审查，也欢迎按 [从源码运行与构建](#从源码运行与构建) 自行打包。
 
 ## 常见问题
 
@@ -324,6 +324,6 @@ GitHarbor 欢迎任何形式的贡献：报告 Bug、提出功能建议、改进
 
 ## 许可证与致谢
 
-- 本项目基于 [MIT License](LICENSE) 开源，Copyright © 2026 GitHarbor contributors。
+- 本项目基于 [Apache License 2.0](LICENSE) 开源，Copyright © 2026 GitHarbor contributors。
 - 感谢以下开源项目：Electron、React、Vite、lucide-react、marked、DOMPurify、highlight.js、Fontsource（Manrope / JetBrains Mono）。
 - GitHarbor 是独立开源项目，与 GitHub, Inc. 无任何关联；GitHub 是 GitHub, Inc. 的商标。

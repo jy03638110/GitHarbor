@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-2f6fb5?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Electron-37-1d2c39?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
   <img src="https://img.shields.io/badge/React-18-149eca?style=flat-square&logo=react&logoColor=white" alt="React" />
-  <img src="https://img.shields.io/badge/license-MIT-2e8b62?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/license-Apache%202.0-2e8b62?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-e89b3c?style=flat-square" alt="UI languages" />
 </p>
 
@@ -180,7 +180,7 @@ The address bar recognises all of the following and opens the matching view dire
 - **Your token stays local**: a GitHub token is stored only in `settings.json` in your local user-data folder (never uploaded or synced — avoid keeping it on shared computers, and clear it in Settings when done). It is sent only to `api.github.com` on direct requests; **no mirror ever receives it**.
 - **No token needed for public repositories**: anonymous access covers public content (60 requests/hour direct). Add a token for a higher quota or private repositories (select the `repo` scope for private access).
 - **Diagnostics contain no secrets**: "Copy diagnostics" includes the error type, message, route attempts and timestamp — never your token.
-- **Open and auditable**: all code is MIT-licensed. Audit it, or build it yourself following [Run from source & build](#run-from-source--build).
+- **Open and auditable**: all code is licensed under Apache-2.0. Audit it, or build it yourself following [Run from source & build](#run-from-source--build).
 
 ## FAQ
 
@@ -325,6 +325,6 @@ Contributions of every kind are welcome: bug reports, feature ideas, copy and tr
 
 ## License & acknowledgements
 
-- Released under the [MIT License](LICENSE). Copyright © 2026 GitHarbor contributors.
+- Released under the [Apache License 2.0](LICENSE). Copyright © 2026 GitHarbor contributors.
 - Thanks to the open-source projects that make this possible: Electron, React, Vite, lucide-react, marked, DOMPurify, highlight.js and Fontsource (Manrope / JetBrains Mono).
 - GitHarbor is an independent open-source project and is not affiliated with GitHub, Inc. GitHub is a trademark of GitHub, Inc.

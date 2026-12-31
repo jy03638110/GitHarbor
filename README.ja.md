@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-2f6fb5?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Electron-37-1d2c39?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
   <img src="https://img.shields.io/badge/React-18-149eca?style=flat-square&logo=react&logoColor=white" alt="React" />
-  <img src="https://img.shields.io/badge/license-MIT-2e8b62?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/license-Apache%202.0-2e8b62?style=flat-square" alt="License" />
   <img src="https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-e89b3c?style=flat-square" alt="UI languages" />
 </p>
 
@@ -111,7 +111,7 @@
 - **トークンはローカルのみ**：GitHub トークンはユーザーデータフォルダの `settings.json` にのみ保存され、アップロードや同期は行われません。送信先は公式 `api.github.com` への直接リクエストのみで、**どのミラーにもトークンは送られません**。
 - **公開リポジトリはトークン不要**：匿名のまま閲覧可能（公式 60 回/時）。上限引き上げやプライベートリポジトリにはトークンを設定してください（プライベートには `repo` スコープが必要）。
 - **診断情報に機密情報は含まれません**：エラーカードの「Copy diagnostics」にはエラー種別、説明、各ルートの試行履歴、時刻のみが含まれます。
-- **オープンソース (MIT)**：全コードを公開しています。監査のうえ、ご自身でビルドすることも可能です。
+- **オープンソース (Apache-2.0)**：全コードを公開しています。監査のうえ、ご自身でビルドすることも可能です。
 
 ## FAQ
 
@@ -191,6 +191,6 @@ npm run dist         # レンダラーをビルドし、Windows 用インスト�
 
 ## ライセンスと謝辞
 
-- [MIT License](LICENSE) で公開されています。Copyright © 2026 GitHarbor contributors。
+- [Apache License 2.0](LICENSE) で公開されています。Copyright © 2026 GitHarbor contributors。
 - Electron、React、Vite、lucide-react、marked、DOMPurify、highlight.js、Fontsource（Manrope / JetBrains Mono）に感謝します。
 - GitHarbor は独立したオープンソースプロジェクトであり、GitHub, Inc. とは提携していません。GitHub は GitHub, Inc. の商標です。

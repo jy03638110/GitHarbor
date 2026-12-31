@@ -74,7 +74,7 @@ To add a new UI language (for example Japanese):
 
 ### License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
 
 ---
 
@@ -145,4 +145,4 @@ node scripts/e2e-features.cjs   # 离线端到端检查：侧栏折叠、自适�
 
 ### 许可证
 
-提交贡献即表示你同意以 [MIT License](LICENSE) 授权你的贡献。
+提交贡献即表示你同意以 [Apache License 2.0](LICENSE) 授权你的贡献。

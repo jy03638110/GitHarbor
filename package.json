@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "GitHarbor - 稳定、快速访问 GitHub 仓库、文件、Issues 与 Releases 的 Windows 桌面工具",
   "author": "GitHarbor",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
